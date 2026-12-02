@@ -1,5 +1,5 @@
 {
-  "checkedOn": "2026-11-23",
+  "checkedOn": "2026-12-02",
   "documents": [
     {
       "filename": "jp-jurisdiction.pdf",
@@ -7,23 +7,25 @@
       "downloaded": false,
       "status": "Unavailable from official source",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/library/statute/the-justices-of-the-peace-jurisdiction-act/download/download",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "error": "HTTP Error 404: Not Found"
     },
     {
       "filename": "official-seals-regulations.pdf",
       "sourceUrl": "https://laws.moj.gov.jm/legislation/subsids/J/JP%20%28Official%20Seals%29%20Regulations%20LN%2089%20B%20of%202004.pdf",
-      "downloaded": false,
-      "status": "Unavailable from official source",
+      "downloaded": true,
+      "status": "Downloaded official-source snapshot; check amendments",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/legislation/subsids/J/JP%20%28Official%20Seals%29%20Regulations%20LN%2089%20B%20of%202004.pdf",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "sha256": "6f0a770e031e15993b0aadf3b73a7a615eda1aac9ff9165eb4b90112078cee56",
+      "size": 154081
     },
     {
       "filename": "official-seals-act-historical.pdf",
       "sourceUrl": "https://laws.moj.gov.jm/legislation/statutes/J/The%20Justices%20of%20the%20Peace%20%28Official%20Seals%29%20Act.pdf",
-      "downloaded": false,
-      "status": "Unavailable from official source",
+      "downloaded": true,
+      "status": "Downloaded official-source snapshot; check amendments",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/legislation/statutes/J/The%20Justices%20of%20the%20Peace%20%28Official%20Seals%29%20Act.pdf",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "sha256": "723365116685cc055806bf65ba51ba41e2df357dbf7231833ac1bde5069322d9",
+      "size": 230439
     },
     {
       "filename": "jp-act-2018.pdf",
@@ -55,18 +57,20 @@
     {
       "filename": "bail-regulations.pdf",
       "sourceUrl": "https://laws.moj.gov.jm/legislation/subsids/B/The%20Bail%20Act%20%28sub%20leg%29.pdf",
-      "downloaded": false,
-      "status": "Unavailable from official source",
+      "downloaded": true,
+      "status": "Downloaded official-source snapshot; check amendments",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/legislation/subsids/B/The%20Bail%20Act%20%28sub%20leg%29.pdf",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "sha256": "239b119f5fa435ff1fb33533cf8f095ab8168ab44ca347aeb7c971e3174680f5",
+      "size": 292886
     },
     {
       "filename": "constitution.pdf",
       "sourceUrl": "https://laws.moj.gov.jm/legislation/statutes/J/Ja%20%28Constitution%29%20Order%20in%20Council%201962_1.pdf",
-      "downloaded": false,
-      "status": "Unavailable from official source",
+      "downloaded": true,
+      "status": "Downloaded official-source snapshot; check amendments",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/legislation/statutes/J/Ja%20%28Constitution%29%20Order%20in%20Council%201962_1.pdf",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "sha256": "7a8bd9c8ce272ee1b66c9004e05a9e2e8d54d5dcac6a12ee52bf5d6ac8770863",
+      "size": 6524135
     },
     {
       "filename": "bail-surety-declaration-form.pdf",
@@ -98,18 +102,20 @@
     {
       "filename": "spirit-licence-act.pdf",
       "sourceUrl": "https://laws.moj.gov.jm/library/statute/the-spirit-licence-act",
-      "downloaded": false,
-      "status": "Unavailable from official source",
+      "downloaded": true,
+      "status": "Downloaded official-source snapshot; check amendments",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/library/statute/the-spirit-licence-act/download",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "sha256": "47a2e5ba7ba5070e29fd5557f939645e330bfaa8682f074674064be00bdd8074",
+      "size": 2352556
     },
     {
       "filename": "zoso-act.pdf",
       "sourceUrl": "https://laws.moj.gov.jm/library/act-of-parliament/law-reform-zones-of-special-operations-special-security-and-community-development-measures",
-      "downloaded": false,
-      "status": "Unavailable from official source",
+      "downloaded": true,
+      "status": "Downloaded official-source snapshot; check amendments",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/library/act-of-parliament/law-reform-zones-of-special-operations-special-security-and-community-development-measures/download",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "sha256": "d5fb2f2c4c0cbfce76d834b2acffe99d6e815867d0794a84c53d4b69bd47974d",
+      "size": 4624608
     },
     {
       "filename": "parish-courts-act.pdf",
@@ -117,7 +123,7 @@
       "downloaded": false,
       "status": "Unavailable from official source",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/library/act-of-parliament/21-of-2021-the-judicature-parish-courts-act/download",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "error": "HTTP Error 500: Internal Server Error"
     },
     {
       "filename": "voluntary-declarations-act.pdf",
@@ -125,7 +131,7 @@
       "downloaded": false,
       "status": "Unavailable from official source",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/library/statute/the-voluntary-declarations-act/download/download",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "error": "HTTP Error 404: Not Found"
     },
     {
       "filename": "oaths-act.pdf",
@@ -133,31 +139,34 @@
       "downloaded": false,
       "status": "Unavailable from official source",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/library/statute/the-oaths-act/download/download",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "error": "HTTP Error 404: Not Found"
     },
     {
       "filename": "interpretation-act.pdf",
       "sourceUrl": "https://laws.moj.gov.jm/library/statute/the-interpretation-act",
-      "downloaded": false,
-      "status": "Unavailable from official source",
+      "downloaded": true,
+      "status": "Downloaded official-source snapshot; check amendments",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/library/statute/the-interpretation-act/download",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "sha256": "f375471d8c0b2618028bd519e039ce0c2c83278160829a0d6f3ab3b80e9ca13d",
+      "size": 1754641
     },
     {
       "filename": "proceeds-of-crime-act.pdf",
       "sourceUrl": "https://laws.moj.gov.jm/library/statute/the-proceeds-of-crime-act",
-      "downloaded": false,
-      "status": "Unavailable from official source",
+      "downloaded": true,
+      "status": "Downloaded official-source snapshot; check amendments",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/library/statute/the-proceeds-of-crime-act/download",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "sha256": "078bf83ccf248725432856517f5aff67382ad12b2ccda93d91426b4e18bcd084",
+      "size": 17939697
     },
     {
       "filename": "child-diversion-act.pdf",
       "sourceUrl": "https://laws.moj.gov.jm/library/statute/the-child-diversion-act-2018",
-      "downloaded": false,
-      "status": "Unavailable from official source",
+      "downloaded": true,
+      "status": "Downloaded official-source snapshot; check amendments",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/library/statute/the-child-diversion-act-2018/download",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "sha256": "636d8b174a9d8a213c6c74ee251704b132e3d480a54e73f0d0934c2ca3251af5",
+      "size": 1662935
     },
     {
       "filename": "jp-amendment-2021.pdf",
@@ -165,23 +174,25 @@
       "downloaded": false,
       "status": "Unavailable from official source",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/library/act-of-parliament/9-of-2021-the-justices-of-the-peace-amendment-act/download",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "error": "HTTP Error 500: Internal Server Error"
     },
     {
       "filename": "jp-act-parliament.pdf",
       "sourceUrl": "https://laws.moj.gov.jm/library/act-of-parliament/10-2018-the-justices-of-the-peace-act",
-      "downloaded": false,
-      "status": "Unavailable from official source",
+      "downloaded": true,
+      "status": "Downloaded official-source snapshot; check amendments",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/library/act-of-parliament/10-2018-the-justices-of-the-peace-act/download",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "sha256": "6e6d551fb9dfc324a68a2bed609e54033137680fa9380472f2279f3a91ad277c",
+      "size": 885676
     },
     {
       "filename": "official-seals-regulations-revised.pdf",
       "sourceUrl": "https://laws.moj.gov.jm/library/subsidiary-legislation/the-justices-of-the-peace-official-seals",
-      "downloaded": false,
-      "status": "Unavailable from official source",
+      "downloaded": true,
+      "status": "Downloaded official-source snapshot; check amendments",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/library/subsidiary-legislation/the-justices-of-the-peace-official-seals/download",
-      "error": "HTTP Error 503: Service Temporarily Unavailable"
+      "sha256": "6f0a770e031e15993b0aadf3b73a7a615eda1aac9ff9165eb4b90112078cee56",
+      "size": 154081
     }
   ]
 }
