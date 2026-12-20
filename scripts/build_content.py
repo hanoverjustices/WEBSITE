@@ -3,6 +3,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 import hashlib,json,re,subprocess,shutil,datetime,sys,urllib.request
 from urllib.parse import quote
+from justice_library import publish_documents, resources_for_gia, reader_markup, render_library
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/'notice-assets'
 EXT={'.jpg','.jpeg','.png','.webp'}
@@ -60,46 +61,14 @@ def main():
         (out/folder).mkdir()
         for p in (ROOT/folder).iterdir():
             if p.suffix.lower() in EXT:shutil.copyfile(p,out/folder/p.name)
-    # Local-first document delivery: all original repository PDF files are published.
-    for pdf in ROOT.rglob('*.pdf'):
-        if pdf.name.lower()=='manual.pdf':
-            continue
-        if any(part in {'.git','_site','node_modules'} for part in pdf.relative_to(ROOT).parts):
-            continue
-        if pdf.is_symlink():
-            continue
-        dest=out/pdf.relative_to(ROOT)
-        dest.parent.mkdir(parents=True,exist_ok=True)
-        shutil.copyfile(pdf,dest)
-    # Optional official snapshots. Do not make site availability depend on
-    # government servers or replace a local PDF with an unverified response.
-    official_pdfs={
-        'bail.pdf':'https://mlca.gov.jm/wp-content/uploads/2023/12/The-Bail-Act-2023.pdf',
-        'jp-act.pdf':'https://moj.gov.jm/sites/default/files/2022-07/The%20Justices%20of%20the%20Peace%20Act%2C%202018%20No.%2010.pdf',
-        'jp-application-form.pdf':'https://moj.gov.jm/sites/default/files/2021-06/JP_Application_Form.pdf',
-        'bail-regulations.pdf':'https://laws.moj.gov.jm/legislation/subsids/B/The%20Bail%20Act%20%28sub%20leg%29.pdf',
-        'constitution.pdf':'https://laws.moj.gov.jm/legislation/statutes/J/Ja%20%28Constitution%29%20Order%20in%20Council%201962_1.pdf',
-        'seals-act-historical.pdf':'https://laws.moj.gov.jm/legislation/statutes/J/The%20Justices%20of%20the%20Peace%20%28Official%20Seals%29%20Act.pdf',
-    }
-    for filename,url in official_pdfs.items():
-        destination=out/filename
-        if destination.is_file():
-            continue
-        try:
-            request=urllib.request.Request(url,headers={'User-Agent':'HJPA-Resource-Verification/1.0','Accept':'application/pdf'})
-            with urllib.request.urlopen(request,timeout=12) as response:
-                data=response.read(18*1024*1024+1)
-            if len(data)>18*1024*1024 or not data.lstrip().startswith(b'%PDF-') or len(data)<1500:
-                raise ValueError('Response is not a valid PDF')
-            destination.write_bytes(data)
-        except Exception as exc:
-            print(f'WARNING: official snapshot {filename} unavailable; verify its source before publishing: {exc}',file=sys.stderr)
-    # Restricted JTI qualifying training manual: no public distribution permission.
-    # Remove both the PDF and its extracted contents from the published Gia corpus.
-    for restricted in out.rglob('manual.pdf'):
-        restricted.unlink()
+    records=json.loads((ROOT/'documents/catalogue.json').read_text(encoding='utf-8'))
+    (out/'scripts').mkdir(exist_ok=True)
+    publish_documents(ROOT,out,records)
+    reader=reader_markup(ROOT,records)
     homepage=out/'index.html'
     html=homepage.read_text(encoding='utf-8')
+    html=html.replace('${r.description} ${r.source}', '${r.description} ${r.keywords||""} ${r.source}')
+    html=html.replace('View the Second Schedule in the supplied JP Act, PDF page 24.', 'Open the official one-page annual report form from the Second Schedule.')
     decoder=json.JSONDecoder()
     for prefix in ['window.GIA_APPROVED_KB=','const GIA_KNOWLEDGE_V2=']:
         start=html.find(prefix)
@@ -121,6 +90,8 @@ def main():
             for key in ['documents','resourceCatalogue','sources','evidence']:
                 if isinstance(data.get(key),list):
                     data[key]=[item for item in data[key] if not restricted_entry(item)]
+            if prefix=='window.GIA_APPROVED_KB=':
+                data['resourceCatalogue']=resources_for_gia(records,data.get('resourceCatalogue',[]))
         elif isinstance(data,list):
             data=[item for item in data if not restricted_entry(item)]
         html=html[:pos]+json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<','\\\\u003c')+html[pos+end:]
@@ -128,83 +99,6 @@ def main():
     html=re.sub(r'<button[^>]*jp-training-manual[^>]*>.*?</button>','',html,flags=re.I|re.S)
     html=html.replace('Ask plain-language questions across the 200-page JP Qualifying Training Manual and the core JP Act, Jurisdiction Act, Official Seals Regulations and Bail Act. Gia cites the document and page used.','Ask questions about publicly available JP legislation and official resources. Always check current amendments with the issuing authority.')
     html=html.replace('JP Qualifying Training Manual','JP legal resources')
-    homepage.write_text(html,encoding='utf-8')
-    # Only expose locally present PDFs to the interactive reader.
-    # Broken, unavailable or HTML-only official sources are never presented as PDFs.
-    local_map={
-      'seals-act':'documents/library/official-seals-act-historical.pdf','jp-act':'documents/library/jp-act-2018.pdf','jp-amendment-2021':'documents/library/jp-act-2018.pdf',
-      'jp-jurisdiction':'documents/library/jp-jurisdiction.pdf','seals-regs':'documents/library/official-seals-regulations.pdf',
-      'bail-act':'documents/library/bail-act-2023.pdf','bail-regs':'documents/library/bail-regulations.pdf',
-      'constitution':'documents/library/constitution.pdf','jp-application':'documents/library/jp-application-form.pdf',
-      'jp-annual-report':'documents/library/jp-annual-report-form.pdf',
-      'spirit-licence':'documents/library/spirit-licence-act.pdf',
-      'zoso-act':'documents/library/zoso-act.pdf',
-      'parish-courts-act':'documents/library/parish-courts-act.pdf',
-      'voluntary-declarations':'documents/library/voluntary-declarations-act.pdf',
-      'oaths-act':'documents/library/oaths-act.pdf',
-      'interpretation-act':'documents/library/interpretation-act.pdf',
-      'poca':'documents/library/proceeds-of-crime-act.pdf',
-      'child-diversion':'documents/library/child-diversion-act.pdf',
-      'jp-amendment-2021':'documents/library/jp-amendment-2021.pdf',
-    }
-    from urllib.parse import urlsplit
-    available_map={key:'/'+filename for key,filename in local_map.items() if (out/filename).is_file()}
-    reader_map=json.dumps(available_map,separators=(',',':'))
-    # Do not offer broken local copies through the old resource viewer.
-    # This bridge uses the same site-hosted PDF.js reader as the documents page.
-    resource_bridge='''<script defer src="/scripts/hjpa-resource-bridge.js"></script>'''
-    (ROOT/'scripts'/'hjpa-resource-bridge.js').write_text('''(function(){
-      const files=__FILES__;
-      const original=window.openResourceById;
-      window.openResourceById=function(id){
-        const resource=typeof RESOURCES!=='undefined'?RESOURCES.find(x=>x.id===id):null;
-        const file=files[id];
-        if(file && window.HJPA_openLocalPdf){
-          window.HJPA_openLocalPdf(file+(resource&&resource.page?'#page='+resource.page:''),resource?.title||'JP document');
-          return;
-        }
-        if(resource){
-          const title=resource.title||'Document';
-          const old=document.getElementById('viewer');
-          if(old){
-            const heading=document.getElementById('viewerTitle');
-            const body=document.getElementById('viewerBody');
-            if(heading)heading.textContent=title;
-            if(body){
-              const panel=document.createElement('div');panel.className='resource-unavailable';
-              const h=document.createElement('h3');h.textContent=title;
-              const p=document.createElement('p');p.textContent='A locally hosted PDF is not currently available. This entry has been disabled to avoid sending you to a broken or unverified link.';
-              panel.append(h,p);body.replaceChildren(panel);
-            }
-            old.classList.add('open');document.body.style.overflow='hidden';
-            return;
-          }
-        }
-        if(typeof original==='function')return original(id);
-      };
-      if(typeof RESOURCES!=='undefined'){
-        for(const resource of RESOURCES){
-          resource.localURL=files[resource.id]||null;
-          resource.unavailable=!files[resource.id];
-        }
-        // Only display locally verified documents; no misleading pending-count banner.
-        RESOURCES.splice(0,RESOURCES.length,...RESOURCES.filter(r=>!!files[r.id]));
-        const grid=document.getElementById('resourceGrid');
-        if(grid&&!RESOURCES.length){
-          const info=document.createElement('p');
-          info.id='hjpaResourceAvailability';
-          info.setAttribute('role','status');
-          info.style.cssText='grid-column:1/-1;padding:16px;background:#fff6db;color:#3e321c;border-radius:12px';
-          info.textContent='No locally hosted PDF documents have been verified for this section yet. The document collection is temporarily unavailable.';
-          grid.parentNode.insertBefore(info,grid);
-        }
-        if(typeof renderResources==='function')renderResources();
-      }
-    })();'''.replace('__FILES__',reader_map),encoding='utf-8')
-    (out/'scripts').mkdir(parents=True,exist_ok=True)
-    shutil.copyfile(ROOT/'scripts'/'hjpa-resource-bridge.js',out/'scripts'/'hjpa-resource-bridge.js')
-    html=homepage.read_text(encoding='utf-8')
-    html=html.replace('</body>',resource_bridge+'</body>',1)
     homepage.write_text(html,encoding='utf-8')
     # Restore the HJPA logo in browser tabs using the same verified local image as the header.
     favicon='notice-assets/site-images/78326aac0c092349df10.png'
@@ -214,29 +108,10 @@ def main():
     # Replace old icon declarations so browsers do not select a stale favicon.
     html=re.sub(r'<link\\b[^>]*\\brel\\s*=\\s*["\\\'](?:shortcut icon|icon|apple-touch-icon)["\\\'][^>]*>', '', html, flags=re.I)
     html=html.replace('</head>',icon_tags+'</head>',1)
-    html=html.replace('</body>','<script defer src="/scripts/hjpa-document-reader.js"></script></body>',1)
+    html=html.replace('</head>','<link rel="stylesheet" href="/reader/viewer.css"></head>',1)
+    html=html.replace('</body>',reader+'</body>',1)
     homepage.write_text(html,encoding='utf-8')
-    # A browsable index of actual local PDFs, rather than links to guessed files.
-    # Avoid showing duplicate copies of the same PDF under different filenames.
-    candidates=sorted((p for p in out.rglob('*.pdf') if p.is_file()),key=lambda p:(0 if 'documents' in p.parts else 1,str(p)))
-    local_documents=[]
-    seen_hashes=set()
-    for pdf in candidates:
-        digest=hashlib.sha256(pdf.read_bytes()).hexdigest()
-        if digest in seen_hashes:continue
-        seen_hashes.add(digest)
-        local_documents.append(pdf)
-    from html import escape as html_escape
-    cards=[]
-    for pdf in local_documents:
-        rel=pdf.relative_to(out).as_posix()
-        title=pdf.stem.replace('_',' ').replace('-',' ').strip()
-        cards.append('<a class="document-card" href="/'+html_escape(quote(rel,safe='/'))+'"><span>PDF</span><strong>'+html_escape(title)+'</strong><small>Read online or download</small></a>')
-    # Only list actual hosted PDFs; unverified external links do not appear as documents.
-    if not cards:
-        cards.append('<p role="status">The locally hosted document collection is being verified. Please check again after the next successful publication.</p>')
-    document_page='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laws, Forms & Documents | Hanover JPA</title><link rel="icon" href="/notice-assets/site-images/78326aac0c092349df10.png"><style>body{margin:0;background:#f2f5fa;color:#182d4d;font:16px system-ui}[hidden]{display:none!important}header{background:#10274b;color:white;padding:28px max(20px,calc((100vw - 1100px)/2))}header a{color:#f3d68a}main{max-width:1100px;margin:auto;padding:24px 20px 80px}.documents{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.document-card{display:flex;flex-direction:column;gap:9px;padding:19px;border:1px solid #d9e3f1;background:white;border-radius:14px;box-shadow:0 5px 20px #11284b12;text-decoration:none;color:#182d4d}.document-card span{font-size:11px;font-weight:800;color:#265c99}.document-card strong{font-size:17px}.document-card small{color:#52677f}.document-card:hover,.document-card:focus-visible{outline:2px solid #ba9c54}input{padding:13px;width:min(100%,500px);box-sizing:border-box;border:1px solid #a6b8ce;border-radius:10px;margin:15px 0 25px}footer{max-width:1100px;margin:20px auto;padding:20px;font-size:12px;color:#566}</style></head><body><header><a href="/">← Hanover JPA Home</a><h1>Laws, Forms & Document Library</h1><p>Open available local PDF documents in the interactive reader. Check the issuing authority for current amendments and form revisions.</p></header><main><label for="docFilter">Find a document</label><div><input id="docFilter" type="search" placeholder="Search laws, forms and documents"></div><div class="documents" id="documents">'''+''.join(cards)+'''</div></main><footer>Reference copies are not a substitute for the latest official law or form. Confirm amendments and current requirements with the issuing authority.</footer><script defer src="/scripts/hjpa-document-reader.js"></script><script>document.getElementById('docFilter').addEventListener('input',function(){const q=this.value.toLowerCase();document.querySelectorAll('.document-card').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q))})</script></body></html>'''
-    (out/'documents.html').write_text(document_page,encoding='utf-8')
+    render_library(ROOT,out,records,reader)
     # Direct Beginning Concepts service enquiries to its business email, not WhatsApp.
     from urllib.parse import urlencode
     business_email='beginningconcepts.org@gmail.com'
@@ -307,7 +182,6 @@ def main():
         p=out/filename
         markup=p.read_text(encoding='utf-8').replace('</head>',responsive+'</head>',1)
         p.write_text(markup,encoding='utf-8')
-    shutil.copytree(ROOT/'scripts',out/'scripts',dirs_exist_ok=True)
     # Fail publishing if key local assets are missing.
     for required in [favicon,'scripts/hjpa-document-reader.js']:
         if not (out/required).is_file():

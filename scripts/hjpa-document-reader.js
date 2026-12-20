@@ -1,41 +1,70 @@
-/* Hanover JPA Document Reader — local-first, accessible, PDF.js with browser fallback.
-   Existing links remain intact; never misrepresent an external document as a local PDF. */
-(()=>{'use strict';
-const isPdf=u=>{try{return /\.pdf$/i.test(new URL(u,location.href).pathname)}catch{return false}};
-const css=document.createElement('style');css.textContent=`
-#hjpaPdfReader{position:fixed;inset:0;z-index:99999;display:none;background:rgba(2,9,21,.84);padding:12px;align-items:center;justify-content:center}
-#hjpaPdfReader[open]{display:flex}
-#hjpaPdfReader *{box-sizing:border-box}
-#hjpaPdfReader .box{width:min(1250px,100%);height:min(96dvh,1050px);display:flex;flex-direction:column;border:1px solid #b7c9dd;border-radius:16px;overflow:hidden;background:#f8fbff;color:#132944;box-shadow:0 18px 65px #0008;font:14px system-ui}
-#hjpaPdfReader .head{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:10px 12px;background:#0c2345;color:white}
-#hjpaPdfReader .title{flex:1;min-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
-#hjpaPdfReader button,#hjpaPdfReader .head a{min-height:34px;padding:6px 10px;border:1px solid #afc4d9;border-radius:8px;background:#fff;color:#122b4b;text-decoration:none;cursor:pointer;font:700 13px system-ui}
-#hjpaPdfReader button:disabled{opacity:.4;cursor:not-allowed}
-#hjpaPdfReader button:focus-visible,#hjpaPdfReader a:focus-visible{outline:3px solid #e9bf64}
-#hjpaPdfReader .head input{width:60px;min-height:34px;padding:4px;border-radius:7px;border:1px solid #afc4d9;text-align:center}
-#hjpaPdfReader .surface{flex:1;min-height:0;overflow:auto;text-align:center;background:#dfe6ef;padding:14px;position:relative}
-#hjpaPdfReader canvas{display:block;margin:0 auto;max-width:none;box-shadow:0 3px 18px #0003;background:white}
-#hjpaPdfReader iframe{width:100%;height:100%;border:0;background:white}
-#hjpaPdfReader .status{font-size:12px;padding:7px 12px;background:#eaf2fc;color:#243e60;min-height:29px}
-#hjpaPdfReader .surface p{margin:20px auto;max-width:650px;color:#173251}
-@media(max-width:600px){#hjpaPdfReader{padding:4px}#hjpaPdfReader .box{height:99dvh;border-radius:10px}#hjpaPdfReader .head{padding:7px;gap:5px}#hjpaPdfReader .title{width:100%;flex-basis:100%}#hjpaPdfReader .surface{padding:5px}#hjpaPdfReader button,#hjpaPdfReader .head a{padding:5px 7px;font-size:12px}}
-`;document.head.appendChild(css);
-const modal=document.createElement('section');modal.id='hjpaPdfReader';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Document reader');
-modal.innerHTML=`<div class="box"><div class="head"><strong class="title" id="hjpaDocTitle">Document</strong><button id="hjpaPrev" aria-label="Previous page">‹</button><label>Page <input id="hjpaPage" type="number" min="1" value="1" aria-label="Page number"></label><span id="hjpaTotal">/ —</span><button id="hjpaNext" aria-label="Next page">›</button><button id="hjpaZoomOut" aria-label="Zoom out">−</button><button id="hjpaZoomIn" aria-label="Zoom in">+</button><button id="hjpaFit">Fit width</button><input id="hjpaFindText" type="search" placeholder="Find in PDF" aria-label="Search document text" style="width:125px;text-align:left"><button id="hjpaSearch">Find</button><button id="hjpaListen" aria-label="Listen to current page">▶ Listen</button><button id="hjpaSound" aria-label="Toggle page turning sound" aria-pressed="true">🔊 Page sound</button><button id="hjpaPrint">Print</button><a id="hjpaDownload" download>Download</a><button id="hjpaClose" aria-label="Close reader">✕</button></div><div class="surface" id="hjpaSurface"><p>Loading document…</p></div><div class="status" id="hjpaStatus" role="status">Preparing document…</div></div>`;
-document.body.appendChild(modal);
-const $=id=>document.getElementById(id);let pdf=null,loading=null,rendering=null,number=1,scale=1,session=0,source='',focus=null,mode='',lastFind='';
-const status=t=>{$('hjpaStatus').textContent=t};
-const available=()=>{const ok=!!pdf;$('hjpaPrev').disabled=!ok||number<=1;$('hjpaNext').disabled=!ok||number>=pdf.numPages;$('hjpaZoomOut').disabled=!ok;$('hjpaZoomIn').disabled=!ok;$('hjpaFit').disabled=!ok;$('hjpaSearch').disabled=!ok;$('hjpaPage').disabled=!ok;$('hjpaTotal').textContent=ok?'/ '+pdf.numPages:'/ —'};
-let pageSound=true;const turnSound=()=>{if(!pageSound)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();const noise=ctx.createBuffer(1,Math.round(ctx.sampleRate*.13),ctx.sampleRate),data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=noise;filter.type='lowpass';filter.frequency.value=950;gain.gain.value=.035;src.connect(filter).connect(gain).connect(ctx.destination);src.start();src.onended=()=>ctx.close()}catch(_){}};const stopSpeech=()=>{try{window.speechSynthesis?.cancel()}catch(_){}};const setPage=async n=>{if(!pdf)return;const old=number;number=Math.max(1,Math.min(pdf.numPages,Number(n)||1));$('hjpaPage').value=number;available();if(old!==number){stopSpeech();turnSound()}await draw()};
-async function draw(){if(!pdf)return;const token=session;try{if(rendering){rendering.cancel();rendering=null}const page=await pdf.getPage(number);if(token!==session)return;const viewport=page.getViewport({scale:1});const width=Math.max(200,$('hjpaSurface').clientWidth-32);const factor=scale*width/viewport.width;const pixelRatio=Math.min(window.devicePixelRatio||1,2);const canvas=document.createElement('canvas');const context=canvas.getContext('2d');const view=page.getViewport({scale:factor});canvas.width=Math.ceil(view.width*pixelRatio);canvas.height=Math.ceil(view.height*pixelRatio);canvas.style.width=view.width+'px';canvas.style.height=view.height+'px';context.setTransform(pixelRatio,0,0,pixelRatio,0,0);$('hjpaSurface').replaceChildren(canvas);rendering=page.render({canvasContext:context,viewport:view});await rendering.promise;if(token!==session)return;status('Page '+number+' of '+pdf.numPages+' · '+Math.round(scale*100)+'% · Use Find to search document text.');}catch(e){if(e.name!=='RenderingCancelledException')status('Page could not render. Use Download to open the original document.')}finally{rendering=null}}
-function fallback(reason){mode='browser';pdf=null;available();$('hjpaSurface').innerHTML='';const frame=document.createElement('iframe');frame.title='Browser PDF viewer';frame.src=source+'#toolbar=1&view=FitH';$('hjpaSurface').append(frame);status(reason+' Browser PDF viewer opened. Download remains available.')}
-async function ensurePdfjs(){if(window.pdfjsLib)return window.pdfjsLib;return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';script.onload=()=>{if(!window.pdfjsLib){reject(new Error('PDF.js unavailable'));return}window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';resolve(window.pdfjsLib)};script.onerror=()=>reject(new Error('PDF.js failed to load'));document.head.append(script)})}
-async function open(url,title){session++;const token=session;focus=document.activeElement;source=new URL(url,location.href).href;number=1;scale=1;pdf=null;mode='loading';lastFind='';$('hjpaFindText').value='';$('hjpaDocTitle').textContent=title||decodeURIComponent(new URL(source).pathname.split('/').pop())||'Document';$('hjpaDownload').href=source;$('hjpaPage').value=1;$('hjpaSurface').innerHTML='<p>Loading document…</p>';modal.setAttribute('open','');document.body.style.overflow='hidden';$('hjpaClose').focus();available();try{const lib=await ensurePdfjs();if(token!==session)return;loading=lib.getDocument({url:source,withCredentials:false});const loaded=await loading.promise;if(token!==session){loaded.destroy();return}pdf=loaded;mode='pdfjs';available();await draw()}catch(e){if(token===session)fallback('Interactive reader unavailable: '+(e?.message||'unknown error')+'.')}}
-function close(){stopSpeech();session++;if(loading){try{loading.destroy()}catch(_){}loading=null}if(rendering){try{rendering.cancel()}catch(_){}rendering=null}if(pdf){try{pdf.destroy()}catch(_){}pdf=null}modal.removeAttribute('open');$('hjpaSurface').replaceChildren();document.body.style.removeProperty('overflow');focus?.focus?.()}
-$('hjpaListen').onclick=async()=>{if(!pdf||!window.speechSynthesis){status('Text-to-speech is not available in this browser.');return}stopSpeech();try{const p=await pdf.getPage(number);const content=await p.getTextContent();const words=content.items.map(x=>x.str).join(' ').trim();if(!words){status('This page has no extractable text to read aloud.');return}const utter=new SpeechSynthesisUtterance(words);utter.lang='en-JM';utter.rate=.92;window.speechSynthesis.speak(utter);status('Reading page '+number+' aloud. Click Listen again to restart.')}catch(e){status('Unable to read this page aloud.')}};$('hjpaSound').onclick=()=>{pageSound=!pageSound;$('hjpaSound').setAttribute('aria-pressed',String(pageSound));$('hjpaSound').textContent=pageSound?'🔊 Page sound':'🔇 Page sound'};$('hjpaClose').onclick=close;$('hjpaPrev').onclick=()=>setPage(number-1);$('hjpaNext').onclick=()=>setPage(number+1);$('hjpaPage').onchange=e=>setPage(e.target.value);$('hjpaZoomOut').onclick=()=>{scale=Math.max(.5,scale-.25);draw()};$('hjpaZoomIn').onclick=()=>{scale=Math.min(3,scale+.25);draw()};$('hjpaFit').onclick=()=>{scale=1;draw()};
-$('hjpaSearch').onclick=async()=>{if(!pdf)return;const term=$('hjpaFindText').value.trim();if(!term)return;lastFind=term;status('Searching pages…');for(let offset=0;offset<pdf.numPages;offset++){const n=(number-1+offset)%pdf.numPages+1;const p=await pdf.getPage(n);const text=(await p.getTextContent()).items.map(x=>x.str).join(' ');if(text.toLocaleLowerCase().includes(term.toLocaleLowerCase())){await setPage(n);status('Found “'+term+'” on page '+n+'.');return}}status('No matching text found. Scanned PDFs may not contain searchable text.')};
-$('hjpaFindText').addEventListener('keydown',e=>{if(e.key==='Enter'){$('hjpaSearch').click()}});$('hjpaPrint').onclick=()=>{if(!source)return;const tab=window.open(source,'_blank','noopener');if(!tab)status('Pop-up blocked. Use Download, then print the document.')};
-modal.addEventListener('click',e=>{if(e.target===modal)close()});document.addEventListener('keydown',e=>{if(!modal.hasAttribute('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight'&&e.target.tagName!=='INPUT')setPage(number+1);if(e.key==='ArrowLeft'&&e.target.tagName!=='INPUT')setPage(number-1)});
-document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.hasAttribute('download'))return;const href=a.getAttribute('href');if(!isPdf(href))return;const url=new URL(href,location.href);if(url.origin!==location.origin)return;e.preventDefault();open(url.href,(a.textContent||'').trim())});
-window.HJPA_openLocalPdf=open;
+/* Connect resource cards, Gia citations and shareable links to the local reader. */
+(() => {
+  'use strict';
+  const data = document.getElementById('hjpa-library-data');
+  if (!data || !window.HJPAReader) return;
+  const catalogue = JSON.parse(data.textContent);
+  const byId = new Map();
+  const byPath = new Map();
+  for (const entry of catalogue) {
+    byId.set(entry.id, entry);
+    for (const path of [entry.url, ...(entry.aliases || [])]) {
+      byPath.set(new URL(path, location.origin).pathname, entry);
+    }
+  }
+  function openEntry(entry, page) {
+    if (!entry) return false;
+    window.HJPAReader.open({...entry, page: Number.isInteger(page) && page > 0 ? page : undefined});
+    return true;
+  }
+  function openURL(href) {
+    if (!href) return false;
+    let url;
+    try { url = new URL(href, location.href); } catch { return false; }
+    if (url.origin !== location.origin) return false;
+    const page = Number(new URLSearchParams(url.hash.slice(1)).get('page'));
+    return openEntry(byPath.get(url.pathname), page);
+  }
+  window.HJPA_openLocalPdf = openURL;
+  const previousOpen = window.openResourceById;
+  window.openResourceById = function (id) {
+    if (!openEntry(byId.get(id)) && previousOpen) previousOpen(id);
+  };
+  const previousSameTab = window.sameTab;
+  if (previousSameTab) window.sameTab = function (url) {
+    if (!openURL(url)) previousSameTab(url);
+  };
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+      event.shiftKey || event.altKey || link.hasAttribute('download') || link.closest('#pdfDialog')) return;
+    if (openURL(link.href)) event.preventDefault();
+  });
+  const params = new URLSearchParams(location.search);
+  if (location.pathname.endsWith('/documents.html') && params.has('doc')) {
+    openEntry(byId.get(params.get('doc')), Number(params.get('page')));
+  }
+
+  const search = document.getElementById('docFilter');
+  if (!search) return;
+  const subject = document.getElementById('docSubject');
+  const list = [...document.querySelectorAll('#documents .document-card')];
+  const normalise = text => text.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  function filter() {
+    const words = normalise(search.value).split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const card of list) {
+      const entry = byId.get(card.dataset.id);
+      const text = normalise([entry.title, entry.group, entry.keywords, entry.edition].filter(Boolean).join(' '));
+      card.hidden = Boolean(subject.value && entry.group !== subject.value) || !words.every(word => text.includes(word));
+      if (!card.hidden) count++;
+    }
+    document.getElementById('docCount').textContent = count + (count === 1 ? ' document' : ' documents');
+    document.getElementById('docEmpty').hidden = count !== 0;
+  }
+  search.addEventListener('input', filter);
+  subject.addEventListener('change', filter);
+  document.getElementById('docReset').addEventListener('click', () => {
+    search.value = ''; subject.value = ''; filter(); search.focus();
+  });
 })();

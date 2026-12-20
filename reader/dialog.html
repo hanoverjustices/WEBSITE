@@ -1,0 +1,52 @@
+<dialog id="pdfDialog" class="pdf-modal" aria-labelledby="pdfTitle">
+  <div class="modal-header">
+    <div class="modal-heading">
+      <span class="eyebrow">HANOVER JPA</span>
+      <h2 id="pdfTitle">Document</h2>
+      <p id="pdfMeta"></p>
+    </div>
+    <button class="modal-close" id="closePdf" type="button" aria-label="Close document viewer">✕</button>
+  </div>
+  <div id="pdfLegalEdition" class="hjpa-legal-edition" hidden><span id="pdfLegalEditionText"></span> <a href="https://lipj.gov.jm/library" target="_blank" rel="noopener">Check amendments</a></div>
+  <div class="pdf-tools" id="pdfToolbar">
+    <button id="pdfPrevious" class="viewer-tool" type="button" aria-label="Previous page" title="Previous page">‹</button>
+    <span id="pdfCount" class="hjpa-reader-count" aria-live="polite">Page —</span>
+    <button id="pdfNext" class="viewer-tool" type="button" aria-label="Next page" title="Next page">›</button>
+    <button id="pdfListen" class="viewer-tool" type="button" aria-label="Listen to the current page">Listen</button>
+    <details id="pdfTools"><summary>Tools</summary>
+      <div class="hjpa-reader-panel">
+      <div class="hjpa-reader-panel-head"><strong>Reading tools</strong><button id="pdfToolsClose" type="button" class="viewer-tool" aria-label="Close tools">✕</button></div>
+      <div class="hjpa-reader-toolgroup"><span class="hjpa-tool-label">Navigation &amp; view</span>
+      <div class="hjpa-tool-row"><label>Page <input id="pdfPage" type="number" min="1" value="1" aria-label="PDF page number"> <span id="pdfTotal">/ —</span></label><button id="goPdfPage" class="viewer-tool" type="button">Go</button></div>
+      <div class="hjpa-tool-row"><label>Zoom <select id="pdfZoom" aria-label="PDF zoom"><option value="auto">Fit page</option><option value="page-width">Fit width</option><option value="75">75% of fit</option><option value="100">100% of fit</option><option value="125">125% of fit</option><option value="150">150% of fit</option><option value="200">200% of fit</option><option value="250">250% of fit</option></select></label><button id="pdfZoomOut" class="viewer-tool" type="button" aria-label="Zoom out">−</button><button id="pdfZoomIn" class="viewer-tool" type="button" aria-label="Zoom in">+</button></div>
+      <div class="hjpa-tool-row"><button id="pdfLayout" class="viewer-tool" type="button" aria-pressed="false">Two pages</button><button id="pdfSound" class="viewer-tool" type="button" aria-pressed="true">Sound on</button></div>
+      <div class="hjpa-tool-row"><label class="pdf-find">Find <input id="pdfSearch" type="search" placeholder="Search text…" aria-label="Find text in PDF"></label><button id="pdfFindButton" class="viewer-tool" type="button">Find next</button></div>
+      <label class="hjpa-wide-label">Chapters <select id="pdfOutline" aria-label="PDF bookmarks"><option value="">No bookmarks available</option></select></label>
+      <button id="pdfRetry" class="viewer-tool" type="button" hidden>Retry interactive reader</button>
+      </div>
+      <div class="hjpa-reader-toolgroup"><span class="hjpa-tool-label">Listen &amp; accessibility</span>
+      <div class="hjpa-tool-row"><button id="pdfReadAll" class="viewer-tool" type="button">Read continuously</button><button id="pdfPause" class="viewer-tool" type="button">Pause</button><button id="pdfStop" class="viewer-tool" type="button">Stop</button></div>
+      <label class="hjpa-wide-label">Voice <select id="pdfVoice"><option value="">Automatic · best English voice</option></select></label>
+      <label>Speed <select id="pdfRate"><option value=".75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
+      <button id="pdfTranscriptToggle" class="viewer-tool" type="button" aria-expanded="false">Show page text</button><div id="pdfTranscript" tabindex="0" hidden></div>
+      <div class="hjpa-tool-row"><label><input id="pdfContrast" type="checkbox"> High contrast</label><label><input id="pdfMotion" type="checkbox"> Reduce motion</label></div>
+      <label>Interface text <select id="pdfTextSize"><option value="normal">Normal</option><option value="large">Large</option><option value="xlarge">Extra large</option></select></label>
+      </div>
+      <div class="hjpa-reader-toolgroup"><span class="hjpa-tool-label">Document &amp; support</span>
+      <div class="hjpa-tool-row"><a id="pdfDownload" href="#" target="_blank" rel="noopener">Download PDF</a><a id="pdfOriginal" href="#" target="_blank" rel="noopener">Open original PDF ↗</a><button id="pdfPrint" class="viewer-tool" type="button">Print PDF</button></div><div class="hjpa-tool-row"><button id="pdfLocalOpen" type="button" class="viewer-tool">Read a saved PDF</button><input id="pdfLocalFile" type="file" accept="application/pdf,.pdf" hidden></div>
+      <div class="hjpa-tool-row"><a id="pdfSource" href="#" target="_blank" rel="noopener">Publisher ↗</a></div>
+      </div>
+      </div>
+    </details>
+    <button id="pdfFullScreen" class="viewer-tool" type="button" aria-pressed="false">Full screen</button>
+  </div>
+  <div class="pdf-frame-wrap" id="pdfFrameWrap">
+    <div id="pdfLoading" class="reader-loading" role="status" aria-live="polite">Preparing document…</div>
+    <div id="pdfCanvasScroll" class="reader-pages" tabindex="0" aria-label="PDF reading area; use left and right arrows to turn pages" hidden>
+      <div id="pdfPageSurface" class="hjpa-reader-book" aria-label="Document pages"></div>
+    </div>
+    <div id="pdfBlocked" class="hjpa-embed-unavailable" hidden role="status"><p id="readerError">This PDF could not open in the interactive reader.</p><a id="readerOpenFile" target="_blank" rel="noopener">Open PDF directly</a><button id="pdfRetryInline">Try again</button></div>
+<p id="pdfAudioStatus" role="status" aria-live="polite"></p>
+    <div id="pdfStatus" class="pdf-help" role="status" aria-live="polite">View and download the source document without losing your place in the library.</div>
+  </div>
+</dialog>
