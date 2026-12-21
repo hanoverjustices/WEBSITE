@@ -3164,6 +3164,42 @@ if(/\\b(?:need|want|find|looking for)\\s+(?:a|our|one)?\\s*(?:JP|justice of the 
  if(answer?.sources)answer={...answer,sources:answer.sources.map(x=>({...x,document:x.document||x.label||x.title||'Supporting source'}))};
  context.last=answer;context.question=q;return answer;
  };
+
+ // Context-aware local retrieval and safe public-service guidance.
+ const priorLocal=window.giaAnswer;
+ let recent={answer:null,question:'',facility:null,resource:null};
+ window.giaAnswer=function(raw){
+ let q=String(raw).trim().replace(/\bjus(t)?ice of (di|the) peace\b/gi,'JP').replace(/\b(wah|wa) mi (fi|fih) do\b/gi,'what should I do').replace(/\bweh mi can find\b/gi,'where can I find').replace(/\bhow mi get\b/gi,'how do I get').replace(/\bmi need\b/gi,'I need').replace(/\bwah kinda\b/gi,'what kind of');
+ const t=q.toLowerCase().replace(/[?!.,]+$/,'').trim();
+ const legal=/\b(legal|lawful|can|may|must|allowed|certif\w*|witness\w*|sign\w*|bail|seal|oath|affidavit|declaration|section|regulation|annual report)\b/i.test(q);
+ let a=null;
+ const source={document:'HJPA website — published information',url:'https://hanoverjpa.com/'};
+ const action=(label,url)=>giaMakeAction(label,()=>sameTab(url),true);
+ if(/^(open it|show it|open that|show that|take me there|directions|how do i get there|phone number|telephone number|what is the number|what is the address)$/i.test(t)&&recent.answer){
+ if(recent.facility){const x=recent.facility;a={direct:x.name+' — '+(x.address||x.parish),bullets:[x.phone?'Phone: '+x.phone:'No telephone number is stored for this location.'],actions:[giaMakeAction('Directions',()=>giaDirections(x),true)],sources:[source]};}
+ else if(recent.answer.actions?.length)a={direct:'Here is the link for the information we were discussing.',actions:recent.answer.actions,sources:recent.answer.sources};
+ }
+ if(!a&&/^(what does jp stand for|what is a jp|what is a justice of the peace|what does a jp do)$/i.test(t))a={direct:'JP means Justice of the Peace. In Jamaica, JPs are appointed public officers who perform duties authorised by law and serve their communities.',bullets:['The authority to perform a particular task depends on the applicable law and document.','Tell me which service or document you are asking about.'],sources:[{document:'Ministry of Justice and Constitutional Affairs',url:'https://moj.gov.jm/'}]};
+ if(!a&&/^(what is a custos|what does a custos do|what is the role of the custos|what does custos rotulorum mean)$/i.test(t))a={direct:'The Custos Rotulorum is the Governor-General’s representative in a parish. The office has ceremonial and justice-related responsibilities, including supporting the parish’s Justices of the Peace.',sources:[{document:'King’s House',url:'https://kingshouse.gov.jm/'}]};
+ if(!a&&/\b(how many|number of|count)\b.*\b(executive|executives|executive members|officers)\b/i.test(q))a={direct:'The published HJPA executive roster contains '+EXECUTIVE.length+' entries.',bullets:EXECUTIVE.map(([n,r])=>r+': '+n),sources:[source]};
+ if(!a&&/\b(motto|purpose|mission)\b/i.test(q)&&/\b(hjpa|association|our|your)\b/i.test(q))a=giaOrganisationAnswer(giaUnderstandQuery(q));
+ if(!a&&/^(show|list|open|find|where are|what are)\s+(?:me\s+)?(?:all\s+)?(?:the\s+)?(?:laws|legislation|acts|regulations|legal documents|law library)$/i.test(t))a={direct:'Here is the Jamaican legislation library. Select a law to read the PDF.',actions:[action('Open legislation library','/documents.html')],sources:[source]};
+ if(!a&&!legal&&/\b(emergency|immediate danger|being attacked|someone is hurting me)\b/i.test(q))a={direct:'If you are in immediate danger in Jamaica, contact the police emergency service on 119. Move to a safe place if possible. Do not wait for a JP appointment.',sources:[{document:'Jamaica Constabulary Force',url:'https://jcf.gov.jm/'}]};
+ if(!a&&!legal&&/\b(where|find|show|list|contact|phone|address)\b/i.test(q)&&/\b(court|courthouse|police station|justice centre|justice center|victim services)\b/i.test(q)){
+ const ctx=giaUnderstandQuery(q);const matches=giaFacilityMatches(ctx);
+ if(matches.length>1&&/\b(where|phone|address|contact)\b/i.test(q)){a={direct:'I found several matching locations. Which one do you mean?',bullets:matches.slice(0,8).map(x=>x.name+' — '+(x.address||x.parish)),actions:[giaMakeAction('Open directory',()=>giaShowDirectory(ctx.parish,giaServiceCategory(ctx.normalizedText)),true)],sources:[source]};}
+ }
+ if(!a&&!legal&&/\b(who is|who was|tell me about)\b/i.test(q)&&!/\b(president|secretary|treasurer|custos|minister|governor)\b/i.test(q)){
+ const hits=giaFindEntities(q,['person','memorial'],3);
+ if(hits.length&&hits[0].score>=80&&(!hits[1]||hits[0].score-hits[1].score>=12)){const row=hits[0].row;if(row.type==='person')a=giaPersonAnswer(giaPersonMatch(row.title)||row.ref);else a={direct:row.title,bullets:[row.role,row.text].filter(Boolean),sources:[source],actions:[giaMakeAction('View memorial',()=>openMemorial(row.ref.id),true)]};}
+ }
+ if(!a)a=priorLocal(q);
+ if(a?.sources)a={...a,sources:a.sources.map(x=>({...x,document:x.document||x.label||x.title||'Supporting source'}))};
+ const isFacility=/\b(court|courthouse|police station|justice centre|justice center|victim services)\b/i.test(q)&&!legal;
+ let facility=null;if(isFacility){try{const m=giaFacilityMatches(giaUnderstandQuery(q));if(m.length===1)facility=m[0]}catch(e){}}
+ recent={answer:a,question:q,facility:facility||(/^(directions|phone number|telephone number|what is the number|what is the address|take me there)$/i.test(t)?recent.facility:null)};
+ return a;
+ };
  const originalRender=window.giaRenderAnswer;window.giaRenderAnswer=function(a){originalRender(a);waiting=false;if(!enabled||!synth||!panel.classList.contains('open')){session=false;mic.innerHTML=micIcon;return;}if(active||starting){session=false;try{recognition.abort()}catch(e){}}synth.cancel();const token=++epoch;const u=new SpeechSynthesisUtterance([a.direct,...(a.bullets||[]),a.followup,...(a.suggestions||[]).map(x=>x.label)].filter(Boolean).join('. '));u.lang='en-GB';const voices=synth.getVoices();u.voice=voices.find(v=>v.lang==='en-JM')||voices.find(v=>v.lang==='en-GB')||voices.find(v=>v.lang.startsWith('en'))||null;u.onstart=()=>{status.textContent='Gia is speaking…';};u.onend=()=>{if(token!==epoch)return;if(session&&continuous.checked){listen();}else{session=false;mic.innerHTML=micIcon;status.textContent='';setVoice(false);}};u.onerror=()=>{if(token!==epoch)return;session=false;mic.innerHTML=micIcon;status.textContent='Spoken reply unavailable. Read the answer above.';};synth.speak(u);};
  new MutationObserver(()=>{if(!panel.classList.contains('open')){stop();setVoice(false);status.textContent='';}}).observe(panel,{attributes:true,attributeFilter:['class']});
 })();
