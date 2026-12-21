@@ -3236,6 +3236,23 @@ if(/\\b(?:need|want|find|looking for)\\s+(?:a|our|one)?\\s*(?:JP|justice of the 
  if(a?.sources)a={...a,sources:a.sources.map(x=>({...x,document:x.document||x.label||x.title||'Supporting source'}))};
  recentAnswer=a;recentQuery=q;return a;
  };
+
+ const priorLocalAnswer=window.giaAnswer;
+ let lockupContext=false;
+ window.giaAnswer=function(raw){
+ const q=String(raw).trim();
+ const topic=/\b(lock[\s-]*ups?|prison visits?|custody visits?|detainee welfare|visiting committee)\b/i.test(q);
+ const follow=lockupContext&&/^(what (do|should) (we|I|they) (check|look for|do)|what about (children|minors|medical care|recording|video)|tell me more|what are the duties|what is the law)[?!. ]*$/i.test(q);
+ const overview=/\b(explain|describe|purpose|role|duties|responsibilit\w*|visit\w*|check|look for|overview|what (is|are|does|do))\b/i.test(q)||/^(police )?lock[\s-]*ups?$/i.test(q);
+ const specific=/\b(release|remand|bail|warrant|how long|hours|detention period|enter without|refuse entry|power to|can (I|we|a jp)|must|may (I|we|a jp))\b/i.test(q);
+ if((topic&&overview||follow)&&!specific){
+ lockupContext=true;
+ return {direct:'A police lock-up visit is an authorised JP welfare and oversight activity. Its purpose is to protect the rights and dignity of people in custody and identify concerns about their treatment and living conditions.',
+ bullets:['Before visiting: coordinate with the Custos or designated visitation committee and follow the applicable police arrangements.','During the visit: pay attention to sanitation, ventilation, crowding, detainee wellbeing, access to medical attention and legal assistance, and concerns involving minors.','After the visit: document concerns accurately and raise them through the authorised reporting channels.','Respect privacy: do not videotape detainee engagements or attend medical examinations.','Legal foundation: section 7(2)(b)(ii) of the Justices of the Peace Act, 2018 provides for community activities requested by the Custos. The Ministry expressly identifies authorised lock-up visitation as part of this role. Confirm detailed local procedures with the Custos.'],
+ sources:[{document:'Justices of the Peace Act, 2018 — section 7(2)(b)(ii)',page:6,url:'https://japarliament.gov.jm/attachments/article/341/The%20Justices%20of%20the%20Peace%20Act%2C%202018%20No.%2010.pdf#page=6'},{document:'Ministry of Justice — JP lock-up visitation guidance, 4 July 2022',url:'https://moj.gov.jm/pr/jps-visitation-lock-ups-appropriate-video-unfortunate'},{document:'JIS — Legal Aid Council sensitisation on custody rights',url:'https://jis.gov.jm/legal-aid-council-to-host-sensitization-session-for-justices-of-the-peace-and-police-officers/'},{document:'JPJ Kingston — visitation committee objectives (practice example)',url:'https://www.jpjkingston.com/committee/lvcrm'}]};
+ }
+ lockupContext=false;return priorLocalAnswer(q);
+ };
  const originalRender=window.giaRenderAnswer;window.giaRenderAnswer=function(a){originalRender(a);waiting=false;if(!enabled||!synth||!panel.classList.contains('open')){session=false;mic.innerHTML=micIcon;return;}if(active||starting){session=false;try{recognition.abort()}catch(e){}}synth.cancel();const token=++epoch;const u=new SpeechSynthesisUtterance([a.direct,...(a.bullets||[]),a.followup,...(a.suggestions||[]).map(x=>x.label)].filter(Boolean).join('. '));u.lang='en-GB';const voices=synth.getVoices();u.voice=voices.find(v=>v.lang==='en-JM')||voices.find(v=>v.lang==='en-GB')||voices.find(v=>v.lang.startsWith('en'))||null;u.onstart=()=>{status.textContent='Gia is speaking…';};u.onend=()=>{if(token!==epoch)return;if(session&&continuous.checked){listen();}else{session=false;mic.innerHTML=micIcon;status.textContent='';setVoice(false);}};u.onerror=()=>{if(token!==epoch)return;session=false;mic.innerHTML=micIcon;status.textContent='Spoken reply unavailable. Read the answer above.';};synth.speak(u);};
  new MutationObserver(()=>{if(!panel.classList.contains('open')){stop();setVoice(false);status.textContent='';}}).observe(panel,{attributes:true,attributeFilter:['class']});
 })();
