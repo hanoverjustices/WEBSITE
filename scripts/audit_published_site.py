@@ -50,9 +50,17 @@ def main():
     if (SITE/'notice-assets/gia-documents/manual.pdf').exists():
         errors.append('Restricted training manual publicly distributed')
     for name in PAGES:
-        if name=='documents.html':continue
-        if 'hjpa-multipage' not in (SITE/name).read_text(encoding='utf-8'):
-            errors.append(name+': missing multipage layout')
+        markup=(SITE/name).read_text(encoding='utf-8')
+        if name=='resources.html':
+            if '/documents.html' not in markup or 'location.search+location.hash' not in markup:
+                errors.append('Legacy Resource Centre link does not preserve law bookmarks')
+            continue
+        if 'hjpa-multipage' not in markup or 'id="siteMenu"' not in markup:
+            errors.append(name+': missing page layout or site menu')
+        if len(re.findall(r'<h1[\s>]',markup))!=1:
+            errors.append(name+': expected one principal heading')
+        if 'class="mobilebar"' in markup or (name!='index.html' and any(token in markup for token in ('class="quick-ribbon-wrap"','class="marquee"','id="heroA"'))):
+            errors.append(name+': repeated homepage navigation or banner')
     if errors:
         print('FAILED HJPA structural QA:')
         for e in sorted(set(errors))[:100]:print(' -',e)

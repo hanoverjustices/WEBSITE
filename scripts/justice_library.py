@@ -76,7 +76,7 @@ def reader_markup(root, records):
             '<script defer src="/scripts/hjpa-document-reader.js"></script>')
 
 
-def render_library(root, out, records, markup):
+def render_library(root, records):
     cards = []
     for row in records:
         title, group = escape(row['title']), escape(row['group'])
@@ -89,8 +89,7 @@ def render_library(root, out, records, markup):
                      f'<span class="subject">{group}</span><strong>{title}</strong><small>{pages}</small></a>')
     subjects = sorted({r['group'] for r in records})
     page = (root / 'reader/library.html').read_text()
-    page = page.replace('<!-- READER_STYLES -->','<link rel="stylesheet" href="/reader/viewer.css">')
-    page = page.replace('<!-- READER -->',markup).replace('<!-- CARDS -->','\n'.join(cards))
+    page = page.replace('<!-- CARDS -->','\n'.join(cards))
     page = page.replace('<!-- COUNT -->',str(len(cards)))
     page = page.replace('<!-- SUBJECTS -->',''.join(f'<option>{escape(s)}</option>' for s in subjects))
-    (out / 'documents.html').write_text(page, encoding='utf-8')
+    return page

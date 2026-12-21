@@ -27,4 +27,8 @@ async function advanceSlide(initial=false){if(slideBusy||(!initial&&(document.hi
 if(!candidate){candidate=fallbackSlide;if(!await loadSlide(candidate.image)){slideBusy=false;return}}
 if(initial){slideA.style.backgroundImage='url('+JSON.stringify(candidate.image)+')';slideA.style.opacity='1';slideB.style.opacity='0';slideFront=slideA}else{const next=slideFront===slideA?slideB:slideA;next.style.backgroundImage='url('+JSON.stringify(candidate.image)+')';next.style.opacity='1';slideFront.style.opacity='0';slideFront=next;}slideBusy=false;preloadNextSlide()}
 function scheduleSlides(){clearInterval(slideTimer);if(!document.hidden&&!nbMotion.matches&&slides.length>1)slideTimer=setInterval(()=>advanceSlide(),7000)}
-advanceSlide(true).then(scheduleSlides);document.addEventListener('visibilitychange',scheduleSlides);nbMotion.addEventListener('change',scheduleSlides);
+if (slideA && slideB) {
+  advanceSlide(true).then(scheduleSlides);
+  document.addEventListener('visibilitychange',scheduleSlides);
+  nbMotion.addEventListener('change',scheduleSlides);
+}

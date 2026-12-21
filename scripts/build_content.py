@@ -66,100 +66,66 @@ def main():
     (out/'scripts').mkdir(exist_ok=True)
     publish_documents(ROOT,out,records,service_forms)
     reader=reader_markup(ROOT,records)
-    homepage=out/'index.html'
-    html=homepage.read_text(encoding='utf-8')
-    # Populate Gia and the Resource Centre from the same law-only catalogue.
+    html=(ROOT/'index.html').read_text(encoding='utf-8')
     prefix='window.GIA_APPROVED_KB='
     pos=html.index(prefix)+len(prefix)
     knowledge,length=json.JSONDecoder().raw_decode(html[pos:])
     knowledge['resourceCatalogue']=resources_for_gia(records,knowledge['resourceCatalogue'])
     payload=json.dumps(knowledge,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     html=html[:pos]+payload+html[pos+length:]
-    homepage.write_text(html,encoding='utf-8')
-    # Restore the HJPA logo in browser tabs using the same verified local image as the header.
     favicon='notice-assets/site-images/78326aac0c092349df10.png'
-    homepage=out/'index.html'
-    html=homepage.read_text(encoding='utf-8')
-    icon_tags='<link rel="icon" type="image/png" href="/'+favicon+'?v=hjpa-20261122"><link rel="shortcut icon" href="/'+favicon+'?v=hjpa-20261122"><link rel="apple-touch-icon" href="/'+favicon+'?v=hjpa-20261122">'
-    # Replace old icon declarations so browsers do not select a stale favicon.
-    html=re.sub(r'<link\\b[^>]*\\brel\\s*=\\s*["\\\'](?:shortcut icon|icon|apple-touch-icon)["\\\'][^>]*>', '', html, flags=re.I)
-    html=html.replace('</head>',icon_tags+'</head>',1)
-    html=html.replace('</head>','<link rel="stylesheet" href="/reader/viewer.css"></head>',1)
-    html=html.replace('</body>','<!-- PAGE_READER --></body>',1)
-    homepage.write_text(html,encoding='utf-8')
-    render_library(ROOT,out,records,reader)
-    # Direct Beginning Concepts service enquiries to its business email, not WhatsApp.
-    from urllib.parse import urlencode
-    business_email='beginningconcepts.org@gmail.com'
-    contact_links={
-      'https://wa.me/18765029756?text=I%20would%20like%20to%20report%20an%20issue%20with%20the%20HJPA%20website.': 'mailto:'+business_email+'?'+urlencode({'subject':'HJPA website — report an issue','body':'Hello Beginning Concepts,\\n\\nI would like to report the following issue on the Hanover JPA website:\\n\\nPage/link:\\nIssue:\\n\\nThank you.'}),
-      'https://wa.me/18765029756?text=Hi%2C%20I%20would%20like%20a%20website%20like%20the%20HJPA%20website.': 'mailto:'+business_email+'?'+urlencode({'subject':'Website enquiry — Beginning Concepts','body':'Hello Beginning Concepts,\\n\\nI would like to enquire about a website similar to the Hanover JPA website for my organisation.\\n\\nOrganisation:\\nContact details:\\nRequirements:\\n\\nThank you.'}),
+    html=re.sub(r'<link\b[^>]*\brel\s*=\s*["\'](?:shortcut icon|icon|apple-touch-icon)["\'][^>]*>', '', html, flags=re.I)
+    html=html.replace('</head>',f'<link rel="icon" href="/{favicon}"><link rel="apple-touch-icon" href="/{favicon}"><link rel="stylesheet" href="/reader/viewer.css"></head>',1)
+    html=html.replace('<body>','<body class="hjpa-multipage">',1)
+
+    pages={
+        'index.html': ('Home', ['home']),
+        'services.html': ('JP services', ['services']),
+        'annual-report.html': ('JP annual report', ['annual-report']),
+        'documents.html': ('JP law library', ['library']),
+        'find-services.html': ('Justice services by parish', ['justice-services']),
+        'justice-centre.html': ('Hanover Justice Centre', ['centre']),
+        'leadership.html': ('Leadership', ['leadership','milestones']),
+        'gallery.html': ('Photo gallery', ['gallery']),
+        'memorials.html': ('In memoriam', ['memorials']),
+        'media.html': ('Media', ['media']),
+        'faq.html': ('Common questions', ['faq']),
     }
-    current=homepage.read_text(encoding='utf-8')
-    for old,new in contact_links.items():
-        current=current.replace(old,new.replace('&','&amp;'))
-        current=current.replace(old.replace('&','&amp;'),new.replace('&','&amp;'))
-    homepage.write_text(current,encoding='utf-8')
-    # Add a nonfloating navigation link without changing existing page structure.
-    homepage.write_text(homepage.read_text(encoding='utf-8').replace('</body>','<div style="text-align:center;padding:18px 12px 95px;background:#0c1c32"><a href="/documents.html" style="color:#f2d789;font:700 15px system-ui;text-decoration:underline">Browse the JP law library</a></div></body>',1),encoding='utf-8')
-    # Publish real, directly addressable pages instead of one giant scroll.
-    # Each page retains the original design, interactive scripts and Gia.
-    page_sections={
-      'index.html':[],
-      'leadership.html':['leadership','milestones'],
-      'services.html':['services'],
-      'annual-report.html':['annual-report'],
-      'resources.html':['resources'],
-      'find-services.html':['justice-services'],
-      'gallery.html':['gallery'],
-      'memorials.html':['memorials'],
-      'media.html':['media'],
-      'justice-centre.html':['centre'],
-      'faq.html':['faq'],
-    }
-    anchor_pages={'home':'index.html','become-jp':'services.html','notice-board':'index.html',
-      'leadership':'leadership.html','milestones':'leadership.html','services':'services.html',
-      'annual-report':'annual-report.html','resources':'resources.html','justice-services':'find-services.html',
-      'gallery':'gallery.html','memorials':'memorials.html','media':'media.html',
-      'centre':'justice-centre.html','faq':'faq.html'}
-    base_html=homepage.read_text(encoding='utf-8')
-    for filename,visible in page_sections.items():
-        forms_on_page=[form for form in service_forms if form['servicePage']==filename]
-        page_reader=reader_markup(ROOT,[*records,*forms_on_page]) if forms_on_page else reader
-        page=base_html.replace('<!-- PAGE_READER -->',page_reader)
-        for anchor,target in anchor_pages.items():
-            page=page.replace('href="#'+anchor+'"','href="/'+target+('#'+anchor if anchor in {'become-jp','notice-board','milestones'} else '')+'"')
-        # Hide every other main section while keeping all interactive widgets loaded.
-        # The homepage displays its hero and quick-access content only.
-        selectors=['main > section.section','main > section.justice-directory','main > section.memorial-section','main > section.navy-section']
-        css='main > section:not(.hero){display:none!important}'
-        if filename!='index.html':css+='main > section.hero{display:none!important}'
-        for section_id in visible:
-            css+='main > section#'+section_id+'{display:block!important}'
-        # Only show the original main content of this page; header/footer remain.
-        page=page.replace('</head>','<style id="hjpa-multipage">'+css+'</style></head>',1)
+    routes={section:'/'+name for name,(_,sections) in pages.items() for section in sections}
+    routes.update({'resources':'/documents.html','become-jp':'/services.html#become-jp',
+                   'notice-board':'/index.html#notice-board','milestones':'/leadership.html#milestones'})
+    for section,url in routes.items():
+        html=html.replace(f'href="#{section}"',f'href="{url}"')
+    route_data=json.dumps(routes,separators=(',',':'))
+    html=html.replace('</head>','<script id="hjpa-section-urls" type="application/json">'+route_data+'</script></head>',1)
+    main_tag='<main id="page-content" tabindex="-1">'
+    before,rest=html.split(main_tag,1)
+    main,after=rest.split('</main>',1)
+    marked=re.split(r'<!-- HJPA page: ([\w-]+) -->',main)
+    sections=dict(zip(marked[1::2],marked[2::2],strict=True))
+    sections['library']=render_library(ROOT,records)
+    if marked[0].strip() or set(sections)!={key for _,keys in pages.values() for key in keys}:
+        raise ValueError('Each section of the source must belong to a published page')
+    for filename,(name,keys) in pages.items():
+        content='\n'.join(sections[key].strip() for key in keys)
+        head=before
         if filename!='index.html':
-            page=page.replace('<main id="home">','<main id="home"><div style="padding:22px max(16px,5vw);background:#10243e;color:#e8d486;font:700 14px system-ui"><a href="/" style="color:inherit">← Home</a> / '+filename.replace('.html','').replace('-',' ').title()+'</div>',1)
+            head=re.sub(r'<title>.*?</title>',f'<title>{name} | Hanover Justices of the Peace Association</title>',head,count=1,flags=re.S)
+            if filename=='documents.html':
+                head=head.replace('</head>','<link rel="stylesheet" href="/reader/library.css"></head>',1)
+            else:
+                content=re.sub(r'<h2([^>]*)>(.*?)</h2>',r'<h1 class="page-heading"\1>\2</h1>',content,count=1,flags=re.S)
+            content=f'<nav aria-label="Breadcrumb" class="page-crumb"><a href="/index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">{name}</span></nav>\n'+content
+        page_forms=[form for form in service_forms if form['servicePage']==filename]
+        page_reader=reader_markup(ROOT,[*records,*page_forms]) if page_forms else reader
+        page=head+main_tag+content+'</main>'+after.replace('</body>',page_reader+'</body>',1)
         (out/filename).write_text(page,encoding='utf-8')
-    # Make document library a first-class page in the existing navigation.
-    for filename in page_sections:
-        p=out/filename
-        markup=p.read_text(encoding='utf-8')
-        markup=markup.replace('</nav>','<a href="/documents.html">JP Law Library</a></nav>',1)
-        p.write_text(markup,encoding='utf-8')
-    # Do not repeat the resource library promotional footer on every page.
-    for filename in page_sections:
-        if filename=='index.html':continue
-        p=out/filename
-        markup=p.read_text(encoding='utf-8')
-        markup=re.sub(r'<div style="text-align:center;padding:18px 12px 95px;background:#0c1c32"><a href="/documents.html".*?</div>','',markup,flags=re.S)
-        p.write_text(markup,encoding='utf-8')
-    # Responsive safeguards: no viewport overflow and clear focus indicators.
-    responsive='''<style id="hjpa-responsive-guard">html,body{max-width:100%;overflow-x:clip}img,video,iframe,svg{max-width:100%}img{height:auto}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #e8d486;outline-offset:3px}@media(max-width:767px){.wrap{max-width:100%;padding-left:16px;padding-right:16px}.section{padding-top:45px;padding-bottom:45px}.section-head{min-width:0}h1,h2,h3,p{overflow-wrap:break-word}.menu.open{max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>'''
-    for filename in page_sections:
-        p=out/filename
-        markup=p.read_text(encoding='utf-8').replace('</head>',responsive+'</head>',1)
-        p.write_text(markup,encoding='utf-8')
+    # Old Resource Centre bookmarks keep their document and page parameters.
+    legacy='''<!doctype html><html lang="en-JM"><head><meta charset="utf-8"><title>JP law library</title>
+<link rel="canonical" href="https://hanoverjpa.com/documents.html"><script>location.replace('/documents.html'+location.search+location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0;url=/documents.html"></noscript></head>
+<body><a href="/documents.html">Open the JP law library</a></body></html>'''
+    (out/'resources.html').write_text(legacy,encoding='utf-8')
     # Fail publishing if key local assets are missing.
     for required in [favicon,'scripts/hjpa-document-reader.js']:
         if not (out/required).is_file():
