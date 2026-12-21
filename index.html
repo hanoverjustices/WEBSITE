@@ -3200,6 +3200,42 @@ if(/\\b(?:need|want|find|looking for)\\s+(?:a|our|one)?\\s*(?:JP|justice of the 
  recent={answer:a,question:q,facility:facility||(/^(directions|phone number|telephone number|what is the number|what is the address|take me there)$/i.test(t)?recent.facility:null)};
  return a;
  };
+
+ // Context-aware discovery and safe disambiguation.
+ const conversationalAnswer=window.giaAnswer;
+ let recentFacility=null,recentAnswer=null,recentQuery='';
+ window.giaAnswer=function(raw){
+ const q=String(raw).trim(),n=giaNormalize(q);
+ let a=null;
+ const siteSource={document:'Hanover JPA published website',url:'https://hanoverjpa.com/'};
+ const ctx=giaUnderstandQuery(q);
+ const sensitive=/\b(can|could|may|must|should|allowed|legal|lawful|certif\w*|witness\w*|bail|surety|seal|stamp|warrant|summons|affidavit|declaration|oath|statutory|section|sign|eligib\w*)\b/i.test(q);
+ if(/^(open it|show it|open that|show that|take me there|read more)[?!. ]*$/i.test(q)&&recentAnswer?.actions?.length)a={direct:'Here is the relevant link or action from our previous conversation.',actions:recentAnswer.actions,sources:recentAnswer.sources};
+ else if(/^(phone number|telephone number|what is (the|its) (phone )?number|directions|address|where is it)[?!. ]*$/i.test(q)&&recentFacility){
+ const x=recentFacility;a={direct:x.name+' — '+(x.address||x.parish),bullets:[x.phone?'Phone: '+x.phone:'No phone number is listed in the directory.'],actions:[giaMakeAction('Directions',()=>giaDirections(x),true)],sources:[siteSource]};
+ }
+ else if(!sensitive&&ctx.domain==='JUSTICE_SERVICES'&&!/\bminister\b/i.test(q)){
+ const list=giaFacilityMatches(ctx);
+ if(list.length>1&&/\b(phone|number|address|where|nearest|closest|directions)\b/i.test(q)){
+ a={direct:'I found several possible locations. Which one do you mean?',bullets:list.map(x=>x.name+' — '+(x.address||x.parish)),actions:list.slice(0,5).map(x=>giaMakeAction(x.name,()=>giaShowDirectory(x.parish,x.category,x.name))),sources:[siteSource]};recentFacility=null;
+ }else if(list.length===1)recentFacility=list[0];
+ }
+ if(!a&&!sensitive&&/\b(how many|number of|count)\b/i.test(q)&&/\b(executive|officers|committee members)\b/i.test(q))a={direct:'The published executive roster lists '+EXECUTIVE.length+' positions.',bullets:EXECUTIVE.map(([name,role])=>role+': '+name),sources:[siteSource]};
+ if(!a&&!sensitive&&/\b(open|find|show|list|download|read)\b/i.test(q)&&/\b(law library|legislation|acts|laws|regulations)\b/i.test(q)&&!/\b(explain|meaning|requirement)\b/i.test(q)){
+ const laws=RESOURCES.filter(x=>x.category==='law');a={direct:'The website lists '+laws.length+' law and regulation entries.',bullets:laws.map(x=>x.title),actions:[giaMakeAction('Open legislation library',()=>sameTab('/documents.html'),true)],sources:[siteSource]};
+ }
+ if(!a&&!sensitive&&/\b(who is|who was|tell me about)\b/i.test(q)&&!/\b(president|secretary|treasurer|custos|minister|governor|prime minister|chief justice)\b/i.test(q)){
+ const hits=giaFindEntities(n,['person','memorial'],5);
+ const unique=hits.filter((h,i)=>hits.findIndex(z=>z.row.title===h.row.title)===i);
+ if(unique.length&&unique[0].score>=85&&(!unique[1]||unique[0].score-unique[1].score>=12)){
+ const row=unique[0].row;if(row.type==='person')a=giaPersonAnswer(giaPersonMatch(row.title)||row.ref);else a=giaMemorialAnswer({...ctx,normalizedText:giaNormalize(row.title)});
+ if(a)a.sources=[...(a.sources||[]),siteSource];
+ }else if(unique.length>1&&unique[0].score>=55){a={direct:'I found more than one possible person. Which one are you asking about?',bullets:unique.slice(0,4).map(h=>h.row.title+' — '+(h.row.role||'HJPA record'))};}
+ }
+ if(!a)a=conversationalAnswer(q);
+ if(a?.sources)a={...a,sources:a.sources.map(x=>({...x,document:x.document||x.label||x.title||'Supporting source'}))};
+ recentAnswer=a;recentQuery=q;return a;
+ };
  const originalRender=window.giaRenderAnswer;window.giaRenderAnswer=function(a){originalRender(a);waiting=false;if(!enabled||!synth||!panel.classList.contains('open')){session=false;mic.innerHTML=micIcon;return;}if(active||starting){session=false;try{recognition.abort()}catch(e){}}synth.cancel();const token=++epoch;const u=new SpeechSynthesisUtterance([a.direct,...(a.bullets||[]),a.followup,...(a.suggestions||[]).map(x=>x.label)].filter(Boolean).join('. '));u.lang='en-GB';const voices=synth.getVoices();u.voice=voices.find(v=>v.lang==='en-JM')||voices.find(v=>v.lang==='en-GB')||voices.find(v=>v.lang.startsWith('en'))||null;u.onstart=()=>{status.textContent='Gia is speaking…';};u.onend=()=>{if(token!==epoch)return;if(session&&continuous.checked){listen();}else{session=false;mic.innerHTML=micIcon;status.textContent='';setVoice(false);}};u.onerror=()=>{if(token!==epoch)return;session=false;mic.innerHTML=micIcon;status.textContent='Spoken reply unavailable. Read the answer above.';};synth.speak(u);};
  new MutationObserver(()=>{if(!panel.classList.contains('open')){stop();setVoice(false);status.textContent='';}}).observe(panel,{attributes:true,attributeFilter:['class']});
 })();
