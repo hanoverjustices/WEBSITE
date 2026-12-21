@@ -3126,6 +3126,44 @@ if(/\\b(?:need|want|find|looking for)\\s+(?:a|our|one)?\\s*(?:JP|justice of the 
  if(extra&&extra.direct){answer=extra;answer.sources=[...(answer.sources||[]),source];}
  }
  lastQuestion=q;lastAnswer=answer;return answer;};
+
+ // Local conversational layer: no remote inference or persistent personal data.
+ const localAnswer=window.giaAnswer;
+ let context={topic:'',parish:'',last:null,question:''};
+ const official=(document,url)=>({document,url});
+ const agencies=[
+ [/passport|pica|immigration|citizenship/i,'Passport, Immigration and Citizenship Agency (PICA)','https://www.pica.gov.jm/','Passport and citizenship services. Check the current application form for its specific recommender and certification requirements.'],
+ [/birth certificate|death certificate|marriage certificate|\brgd\b|registrar general/i,'Registrar General’s Department','https://www.rgd.gov.jm/','Civil registration and certificates. Confirm the required documents with the agency.'],
+ [/land title|land registration|land transfer|\bnla\b|land agency/i,'National Land Agency','https://www.nla.gov.jm/','Land registration, titles and related services. Ask the agency or your attorney which witnessing requirements apply to your particular form.'],
+ [/\btrn\b|tax office|\btaj\b|tax administration/i,'Tax Administration Jamaica','https://www.jamaicatax.gov.jm/','Taxpayer registration and tax services. Confirm the current requirements for your application.'],
+ [/\bnis\b|pension|life certificate|\bpath\b|poor relief/i,'Ministry of Labour and Social Security','https://www.mlss.gov.jm/','Social security and assistance programmes. Confirm the applicable form and requirements with the responsible office.'],
+ [/legal aid|cannot afford a lawyer|free lawyer/i,'Legal Aid Council','https://moj.gov.jm/','Ask about available legal assistance and eligibility through the Ministry of Justice and Constitutional Affairs.']
+ ];
+ window.giaAnswer=function(raw){
+ let q=String(raw).trim().replace(/\bmi\b/gi,'I').replace(/\bwaan\b/gi,'want').replace(/\bweh\b/gi,'where').replace(/\bdeh\b/gi,'located').replace(/\bfi\b/gi,'to').replace(/\bmek\b/gi,'make').replace(/\bwah\b/gi,'what').replace(/\bneva\b/gi,'never').replace(/\bcyah\b/gi,'cannot').replace(/\bdi\b/gi,'the').replace(/\bdem\b/gi,'them').replace(/\bmi\b/gi,'I');
+ q=q.replace(/\bvice pres(?:ident)?\b/gi,'vice president').replace(/\bcustas\b/gi,'custos').replace(/\bJP's\b/gi,'JPs');
+ const previous=context.last;const prior=context.question;
+ const parish=giaDetectParish(q);if(parish)context.parish=parish;
+ let answer=null;
+ if(/^(thanks|thank you|respect|big up|much appreciated)[.! ]*$/i.test(q))answer={direct:'You’re welcome! I’m here if you need anything else.'};
+ else if(/^(who are you|what can you do|how can you help)[?!. ]*$/i.test(q))answer={direct:'I’m Gia, the Hanover JPA website assistant. I can help you find association information, JP guidance, legislation, justice services and official agency contacts. Tell me what you need.'};
+ else if(/^(what about |and |who was )?(his |her |their |the )?(predecessor|previous one|former one|past one)[?!. ]*$/i.test(q)&&/\bcustos\b/i.test(prior))q='Who was the former Custos of Hanover?';
+ else if(/^(what about |and |who was )?(his |her |their |the )?(predecessor|previous one|former one|past one)[?!. ]*$/i.test(q)&&/\bpresident\b/i.test(prior)&&!/\bvice\b/i.test(prior))q='Who was the immediate past president of HJPA?';
+ else if(/^(where|how|what) (is|are) (it|they|that|them) (located|based)?[?!. ]*$/i.test(q)&&previous?.actions?.length)answer={direct:'Use the directory or website link below to find the location or information we were discussing.',actions:previous.actions,sources:previous.sources};
+ else if(/^(source|sources|where did you get that|how do you know)[?!. ]*$/i.test(q)&&previous?.sources?.length)answer={direct:'These are the supporting sources for my previous answer.',sources:previous.sources};
+ if(!answer&&/\b(need|want|find|looking for)\s+(?:a |an )?(?:jp|justice of the peace)\b/i.test(q)&&!/\b(become|sign|certify|witness)\b/i.test(q)){context.topic='find-jp';answer={direct:context.parish?'What do you need a JP in '+context.parish+' to help you with?':'Which parish or community are you in, and what do you need the JP to help you with?'};}
+ else if(!answer&&context.topic==='find-jp'&&parish&&q.split(/\s+/).length<=4)answer={direct:'Thank you. What document or service do you need help with in '+parish+'?'};
+ if(!answer&&/\b(address verification|proof of address|address letter|prove where I live)\b/i.test(q)&&!/\b(can|may|must|legal|certify|sign|witness)\b/i.test(q)){context.topic='address';answer={direct:'For an address verification letter, first ask the receiving organisation what it accepts. A JP must be able to verify the information before attesting to it.',bullets:['Prepare your name, current address and the purpose of the letter.','Ask the receiving organisation whether it has a prescribed form.','Do not share your identification numbers or private documents in this chat.']};}
+ if(!answer&&/\b(where|contact|website|agency|office|apply|need|help|how to)\b/i.test(q)&&!/\b(can|may|must|legal|certify|sign|witness|section|act)\b/i.test(q)){
+ const agency=agencies.find(x=>x[0].test(q));if(agency)answer={direct:agency[1]+': '+agency[3],sources:[official(agency[1],agency[2])]};
+ }
+ if(!answer)try{answer=localAnswer(q)}catch(e){answer={direct:'I could not retrieve that information right now. Please try a more specific question or use the website directory.'};}
+ if(answer?.direct&&/don.t have verified information|unable to verify|insufficient verified|could not find verified/i.test(answer.direct)&&!/\b(law|act|section|legal|can|may|must|sign|certif|witness|bail|seal|oath|declaration|affidavit)\b/i.test(q)){
+ answer={...answer,followup:'Are you asking about the association, a JP service, a government agency or a particular document? Give me a little more detail so I can help.'};
+ }
+ if(answer?.sources)answer={...answer,sources:answer.sources.map(x=>({...x,document:x.document||x.label||x.title||'Supporting source'}))};
+ context.last=answer;context.question=q;return answer;
+ };
  const originalRender=window.giaRenderAnswer;window.giaRenderAnswer=function(a){originalRender(a);waiting=false;if(!enabled||!synth||!panel.classList.contains('open')){session=false;mic.innerHTML=micIcon;return;}if(active||starting){session=false;try{recognition.abort()}catch(e){}}synth.cancel();const token=++epoch;const u=new SpeechSynthesisUtterance([a.direct,...(a.bullets||[]),a.followup,...(a.suggestions||[]).map(x=>x.label)].filter(Boolean).join('. '));u.lang='en-GB';const voices=synth.getVoices();u.voice=voices.find(v=>v.lang==='en-JM')||voices.find(v=>v.lang==='en-GB')||voices.find(v=>v.lang.startsWith('en'))||null;u.onstart=()=>{status.textContent='Gia is speaking…';};u.onend=()=>{if(token!==epoch)return;if(session&&continuous.checked){listen();}else{session=false;mic.innerHTML=micIcon;status.textContent='';setVoice(false);}};u.onerror=()=>{if(token!==epoch)return;session=false;mic.innerHTML=micIcon;status.textContent='Spoken reply unavailable. Read the answer above.';};synth.speak(u);};
  new MutationObserver(()=>{if(!panel.classList.contains('open')){stop();setVoice(false);status.textContent='';}}).observe(panel,{attributes:true,attributeFilter:['class']});
 })();
