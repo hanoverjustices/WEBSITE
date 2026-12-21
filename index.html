@@ -3253,6 +3253,35 @@ if(/\\b(?:need|want|find|looking for)\\s+(?:a|our|one)?\\s*(?:JP|justice of the 
  }
  lockupContext=false;return priorLocalAnswer(q);
  };
+
+ // JP practical education: general explanations, never a new grant of legal authority.
+ const jpPrevious=window.giaAnswer;
+ const jpKB=window.GIA_APPROVED_KB;
+ const jpSource=id=>{const x=jpKB.resourceCatalogue.find(z=>z.id===id);return {document:x?.title||id,resourceId:id};};
+ const jpRecord=id=>{const x=jpKB.records.find(z=>z.id===id);return {direct:x.answer,bullets:x.bullets||[],sources:x.sourceIds.map(id=>{const y=jpKB.sources.find(z=>z.id===id);return {document:y.title,heading:y.section,page:y.page,url:y.url,publisher:y.publisher};}),followup:x.note};};
+ const jpTopics=[
+ {match:/\b(bail|surety|bond)\b/i,record:'training-bail',title:'Bail',extra:'Bail concerns release from custody subject to applicable conditions; it is not a finding of innocence. A surety is a separate role from the deciding official.'},
+ {match:/\b(identification parade|id parade|line[\s-]*up)\b/i,title:'Identification parades',direct:'An identification parade is a procedure used to test whether a witness can identify a suspect. A JP involved in an authorised parade should act independently and protect procedural fairness.',bullets:['The JP is not the investigating officer and should not coach a witness or suggest a suspect.','Record concerns through the applicable procedure. Confirm the current police instructions and legal basis before participating.','The Bail Act refers to identification parades, but that reference alone does not establish the full procedure or JP powers.'],refs:['bail-act','jp-act']},
+ {match:/\b(statutory declaration|voluntary declaration|declaration|affidavit|oath|affirmation)\b/i,title:'Declarations and oaths',direct:'A declaration is a formal statement of facts. An affidavit is a statement sworn or affirmed for a legal purpose. They are not interchangeable with ordinary certified copies.',bullets:['Identify the exact document and the authority under which it is made.','The person making the statement is responsible for its truth; witnessing does not independently prove every assertion.','Follow the prescribed wording, identity checks and execution requirements. Confirm who is authorised to administer the particular oath or declaration.'],refs:['voluntary-declarations','oaths-act','jp-act']},
+ {match:/\b(warrants?|summons(?:es)?)\b/i,title:'Warrants and summonses',direct:'A warrant is a legal instrument authorising a specified action; a summons generally requires a person to attend or respond to proceedings. These are distinct from routine document certification.',bullets:['The issuing authority, statutory grounds and required evidence depend on the particular instrument.','Do not issue or sign a warrant merely because a police officer or another person requests it.','Confirm the applicable enactment, jurisdiction and prescribed form before acting.'],refs:['jp-jurisdiction','parish-courts-act','jp-act']},
+ {match:/\b(certif\w*|attest\w*|authenticat\w*|witness\w*|true cop(?:y|ies))\b/i,title:'Certification and witnessing',direct:'Certification of a copy, witnessing a signature and attesting to a fact are different functions. The receiving institution may prescribe different requirements for each.',bullets:['For a copy, compare it with the original rather than certifying an unseen document.','For witnessing, follow the document-specific execution and identity requirements.','Do not attest to facts you cannot properly verify. Section 11 of the supplied JP Act requires the official seal, date and signature for attestation or authentication.'],refs:['jp-act','attestation-act','seals-regs']},
+ {match:/\b(judicial functions?|judicial duties|jurisdiction|roster(?:ed)?|parish court duties)\b/i,record:'training-jurisdiction',title:'Judicial functions',extra:'Judicial functions involve exercising a power specifically conferred by law, unlike ordinary document services. Appointment as a JP does not confer every power of a judge.'},
+ {match:/\b(ethics|code of conduct|conflict of interest|confidentiality)\b/i,record:'training-ethics',title:'Professional ethics'},
+ {match:/\b(annual report|yearly report)\b/i,record:'training-annual',title:'Annual reporting'},
+ {match:/\b(official seal|jp seal|jp stamp)\b/i,record:'training-seal-use',title:'Official seal'}
+ ];
+ window.giaAnswer=function(raw){
+ const q=String(raw).trim();
+ const overview=/\b(explain|describe|overview|purpose|meaning|tell me about|what (?:is|are|does|do)|role|duties|functions|responsibilities)\b/i.test(q);
+ const specific=/\b(can|could|may|must|allowed|entitled|how long|deadline|penalty|section \d|sign for|issue a|grant bail to)\b/i.test(q);
+ if(!specific&&/\b(what (?:can|does) a jp do|jp functions|jp duties|roles of (?:a |the )?jp|services of (?:a |the )?jp)\b/i.test(q))return {direct:'JP work includes ordinary public services, authorised community oversight and specific statutory or judicial functions.',bullets:jpTopics.map(t=>t.title).concat(['Authorised police lock-up visits','Community activities requested by the Custos']),sources:[jpSource('jp-act')],followup:'Ask me to explain any one of these functions.'};
+ const t=jpTopics.find(x=>x.match.test(q));
+ if(t&&!specific&&(overview||q.split(/\s+/).length<=3)&&!/\b(open|download|show me the act|find the law)\b/i.test(q)){
+ if(t.record){const a=jpRecord(t.record);if(t.extra)a.bullets=[t.extra,...a.bullets];return a;}
+ return {direct:t.direct,bullets:t.bullets,sources:t.refs.map(jpSource),followup:'This is a general educational overview. The linked laws are reference points, not confirmation of authority for a particular case.'};
+ }
+ return jpPrevious(q);
+ };
  const originalRender=window.giaRenderAnswer;window.giaRenderAnswer=function(a){originalRender(a);waiting=false;if(!enabled||!synth||!panel.classList.contains('open')){session=false;mic.innerHTML=micIcon;return;}if(active||starting){session=false;try{recognition.abort()}catch(e){}}synth.cancel();const token=++epoch;const u=new SpeechSynthesisUtterance([a.direct,...(a.bullets||[]),a.followup,...(a.suggestions||[]).map(x=>x.label)].filter(Boolean).join('. '));u.lang='en-GB';const voices=synth.getVoices();u.voice=voices.find(v=>v.lang==='en-JM')||voices.find(v=>v.lang==='en-GB')||voices.find(v=>v.lang.startsWith('en'))||null;u.onstart=()=>{status.textContent='Gia is speaking…';};u.onend=()=>{if(token!==epoch)return;if(session&&continuous.checked){listen();}else{session=false;mic.innerHTML=micIcon;status.textContent='';setVoice(false);}};u.onerror=()=>{if(token!==epoch)return;session=false;mic.innerHTML=micIcon;status.textContent='Spoken reply unavailable. Read the answer above.';};synth.speak(u);};
  new MutationObserver(()=>{if(!panel.classList.contains('open')){stop();setVoice(false);status.textContent='';}}).observe(panel,{attributes:true,attributeFilter:['class']});
 })();
