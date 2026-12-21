@@ -3064,4 +3064,25 @@ function showAnnualForm(){
 @media(prefers-reduced-motion:reduce){#bc-sponsor-credit{transition:none}}
 </style>
 <a id="bc-sponsor-credit" href="https://beginningconcepts.org/" target="_blank" rel="noopener noreferrer" aria-label="Sponsored by Beginning Concepts — visit website"><img src="https://beginningconcepts.org/assets/brand-logo.webp" alt="Beginning Concepts logo" loading="lazy" width="32" height="32"><span><small>Sponsored by</small><strong>Beginning Concepts ↗</strong></span></a>
+<script>
+(function(){
+ const input=document.getElementById('chatInput'); if(!input||input.dataset.voiceUpgrade)return;
+ input.dataset.voiceUpgrade='1';
+ const bar=document.createElement('div');bar.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px';
+ const mic=document.createElement('button');mic.type='button';mic.textContent='🎙 Speak';mic.setAttribute('aria-label','Speak to Gia');
+ const voice=document.createElement('button');voice.type='button';voice.textContent='Voice: off';voice.setAttribute('aria-pressed','false');
+ const status=document.createElement('span');status.setAttribute('role','status');status.style.fontSize='.8rem';
+ bar.append(mic,voice,status);input.closest('.chatrow').before(bar);
+ let enabled=false,recognition=null,active=false,lastQuestion='',lastAnswer=null;
+ const synth=window.speechSynthesis;
+ voice.onclick=()=>{if(!synth){status.textContent='Spoken replies are unavailable in this browser.';return;}enabled=!enabled;voice.textContent=enabled?'Voice: on':'Voice: off';voice.setAttribute('aria-pressed',String(enabled));if(!enabled)synth.cancel();};
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ mic.onclick=()=>{if(!SR){status.textContent='Microphone recognition is unavailable here. Try Chrome or type your question.';return;}if(active){recognition.stop();return;}if(synth)synth.cancel();recognition=new SR();recognition.lang='en-JM';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>{active=true;mic.textContent='Stop';status.textContent='Listening… Speech may be processed by your browser provider.';};recognition.onend=()=>{active=false;mic.textContent='🎙 Speak';};recognition.onerror=()=>{status.textContent='Could not recognise speech. Check microphone permission or type instead.';};recognition.onresult=e=>{input.value=e.results[0][0].transcript;status.textContent='Review your words, then press Send.';input.focus();};try{recognition.start();}catch(e){status.textContent='Could not start microphone.';}};
+ const originalAnswer=window.giaAnswer;
+ function normalize(q){return q.replace(/\bmi\b/gi,'I').replace(/\bwaan(t)?\b/gi,'want').replace(/\bweh\b/gi,'where').replace(/\bwah\b/gi,'what').replace(/\bfi\b/gi,'to').replace(/\bmek\b/gi,'make').replace(/\bmi\s+paper\b/gi,'my document').replace(/\bcyah\b/gi,'cannot').replace(/\bdem\b/gi,'them').replace(/\bhow mi\b/gi,'how do I');}
+ window.giaAnswer=function(raw){let q=normalize(String(raw));if(/^\s*(what|which) (section|page|source)\b/i.test(q)&&lastAnswer?.sources?.length){return {direct:'Here are the verified sources for the previous answer.',sources:lastAnswer.sources};}if(/^\s*(tell me more|explain more|what about that|and why)[?.!\s]*$/i.test(q)&&lastQuestion){return {direct:'Which part of the previous question would you like me to explain further?',suggestions:[{label:'Previous question',question:lastQuestion}]};}if(/\b(land paper|land document)\b/i.test(q)&&/\b(sign|certif|witness)/i.test(q)&&!/\b(transfer|mortgage|declaration|title|agreement)\b/i.test(q)){return {direct:'Which land document do you need signed or witnessed? The requirements depend on the document.',suggestions:[{label:'Transfer of land',question:'Can a JP witness a transfer of land?'},{label:'Statutory declaration',question:'Can a JP witness a statutory declaration?'},{label:'Sale agreement',question:'Can a JP witness a land sale agreement?'}]};}const answer=originalAnswer(q);lastQuestion=q;lastAnswer=answer;return answer;};
+ const originalRender=window.giaRenderAnswer;window.giaRenderAnswer=function(a){originalRender(a);if(enabled&&synth&&document.getElementById('gia').classList.contains('open')){synth.cancel();const u=new SpeechSynthesisUtterance([a.direct,...(a.bullets||[]),a.followup].filter(Boolean).join('. '));u.lang='en-JM';const voices=synth.getVoices();u.voice=voices.find(v=>v.lang==='en-JM')||voices.find(v=>v.lang==='en-GB')||voices.find(v=>v.lang.startsWith('en'))||null;synth.speak(u);}};
+ new MutationObserver(()=>{if(!document.getElementById('gia').classList.contains('open')){if(synth)synth.cancel();if(active&&recognition)recognition.abort();}}).observe(document.getElementById('gia'),{attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body></html>
