@@ -1,6 +1,14 @@
 (() => {
   const menu = document.getElementById('siteMenu');
   const toggle = menu.querySelector('.site-menu-toggle');
+  const panel = menu.querySelector('.site-menu-panel');
+  if (panel && !panel.querySelector('a[href="/arcade/"]')) {
+    const leisure = document.createElement('details');
+    leisure.className = 'site-menu-group';
+    leisure.setAttribute('name', 'site-sections');
+    leisure.innerHTML = '<summary>Take a Break</summary><div><a href="/arcade/">Gaming Arcade</a></div>';
+    panel.appendChild(leisure);
+  }
   const groups = [...menu.querySelectorAll('.site-menu-group')];
   const wide = window.matchMedia('(min-width: 900px)');
   const routes = JSON.parse(document.getElementById('hjpa-section-urls').textContent);
