@@ -49,6 +49,8 @@ def main():
     if out.exists():shutil.rmtree(out)
     out.mkdir()
     for name in ['index.html','CNAME']:shutil.copyfile(ROOT/name,out/name)
+    (out/'arcade').mkdir()
+    shutil.copyfile(ROOT/'arcade'/'index.html',out/'arcade'/'index.html')
     shutil.copytree(ASSETS,out/'notice-assets',ignore=shutil.ignore_patterns('gia-documents'))
     # The homepage references historical images through notice-assets/site-images/.
     # Keep the original URLs intact by packaging existing root-level source images.
@@ -127,7 +129,7 @@ def main():
 <body><a href="/documents.html">Open the JP law library</a></body></html>'''
     (out/'resources.html').write_text(legacy,encoding='utf-8')
     # Fail publishing if key local assets are missing.
-    for required in [favicon,'scripts/hjpa-document-reader.js']:
+    for required in [favicon,'scripts/hjpa-document-reader.js','arcade/index.html']:
         if not (out/required).is_file():
             raise FileNotFoundError('Required published asset missing: '+required)
     (out/'.nojekyll').touch()
