@@ -12,7 +12,8 @@ def check_documents(root, records):
     paths = set()
     for entry in records:
         doc_id, path = entry['id'], entry['url']
-        if doc_id in ids or path in paths or not path.startswith('/documents/justice/'):
+        directory = {'law': '/documents/justice/', 'form': '/documents/services/'}.get(entry['type'])
+        if doc_id in ids or path in paths or not directory or not path.startswith(directory):
             raise ValueError(f'Duplicate or invalid document: {doc_id}')
         ids.add(doc_id)
         paths.add(path)
@@ -24,7 +25,12 @@ def check_documents(root, records):
             raise ValueError(f'Catalogue and PDF differ: {file.name}')
 
 
-def publish_documents(root, out, records):
+def publish_documents(root, out, laws, service_forms):
+    if any(row['type'] != 'law' for row in laws):
+        raise ValueError('The public law catalogue accepts legislation only')
+    if any(row['type'] != 'form' for row in service_forms):
+        raise ValueError('Expected a service form')
+    records = [*laws, *service_forms]
     check_documents(root, records)
     (out / 'documents').mkdir(exist_ok=True)
     shutil.copyfile(root / 'documents/catalogue.json', out / 'documents/catalogue.json')
@@ -49,8 +55,7 @@ def resources_for_gia(records, old):
     result = []
     for entry in records:
         item = dict(prior.get(entry['id'], {}))
-        category = 'manual' if entry['type'] == 'training' else entry['type']
-        item.update(id=entry['id'], title=entry['title'], type='pdf', category=category,
+        item.update(id=entry['id'], title=entry['title'], type='pdf', category=entry['type'],
                     filename=Path(entry['url']).name, source=entry['publisher'],
                     url=entry['url'], localURL=entry['url'], downloadURL=entry['url'],
                     embed=entry['url'], page=1, externalOnly=False, unavailable=False,

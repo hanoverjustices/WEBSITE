@@ -2,7 +2,7 @@
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit,unquote
-import re,sys
+import json,re,sys
 SITE=Path(__file__).resolve().parents[1]/'_site'
 PAGES=['index.html','leadership.html','services.html','annual-report.html','resources.html','find-services.html','gallery.html','memorials.html','media.html','justice-centre.html','faq.html','documents.html']
 class Audit(HTMLParser):
@@ -37,6 +37,14 @@ def main():
                 # Source page may refer to image variants generated at runtime.
                 errors.append(f'{name}: missing local asset {path}')
     homepage=(SITE/'index.html').read_text(encoding='utf-8')
+    catalogue=json.loads((SITE/'documents/catalogue.json').read_text(encoding='utf-8'))
+    law_paths={row['url'] for row in catalogue}
+    published_paths={'/'+p.relative_to(SITE).as_posix() for p in (SITE/'documents/justice').glob('*.pdf')}
+    if not catalogue or any(row['type']!='law' for row in catalogue) or published_paths!=law_paths:
+        errors.append('The law library must contain only its catalogued legislation')
+    resources=(SITE/'resources.html').read_text(encoding='utf-8')
+    if 'data-rfilter="manual"' in resources or 'Training & Manuals' in resources:
+        errors.append('Training and manuals are still offered in the Resource Centre')
     if 'JP Qualifying Training Manual' in homepage or 'notice-assets/gia-documents/manual.pdf' in homepage:
         errors.append('Restricted training manual still referenced in homepage')
     if (SITE/'notice-assets/gia-documents/manual.pdf').exists():
@@ -49,5 +57,5 @@ def main():
         print('FAILED HJPA structural QA:')
         for e in sorted(set(errors))[:100]:print(' -',e)
         sys.exit(1)
-    print('PASS: '+str(len(PAGES))+' pages, local link/asset targets, multipage layout, restricted manual exclusions')
+    print(f'PASS: {len(PAGES)} pages, local link/asset targets, multipage layout and {len(catalogue)} legislation PDFs')
 if __name__=='__main__':main()

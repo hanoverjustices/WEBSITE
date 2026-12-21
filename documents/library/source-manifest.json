@@ -73,24 +73,6 @@
       "size": 6524135
     },
     {
-      "filename": "bail-surety-declaration-form.pdf",
-      "sourceUrl": "https://www.parishcourt.gov.jm/sites/default/files/forms/The%20Bail%20Act%202023.pdf",
-      "downloaded": true,
-      "status": "Downloaded official-source snapshot; check amendments",
-      "resolvedPdfUrl": "https://www.parishcourt.gov.jm/sites/default/files/forms/The%20Bail%20Act%202023.pdf",
-      "sha256": "088144fcfafe3c99e45b3338fd656363da0de8049ff6ec509d77927185e7e1db",
-      "size": 66968
-    },
-    {
-      "filename": "spirit-licence-form-68.pdf",
-      "sourceUrl": "https://www.parishcourt.gov.jm/sites/default/files/forms/form%2068%20Spirit%20and%20Club%20Licence%20Form_0.pdf",
-      "downloaded": true,
-      "status": "Downloaded official-source snapshot; check amendments",
-      "resolvedPdfUrl": "https://www.parishcourt.gov.jm/sites/default/files/forms/form%2068%20Spirit%20and%20Club%20Licence%20Form_0.pdf",
-      "sha256": "e9eaf7ae7cf12c18d573304ebfabf0be8304a32bb97c2fcddd09b4043211e2b5",
-      "size": 255716
-    },
-    {
       "filename": "jp-annual-report-form.pdf",
       "sourceUrl": "https://moj.gov.jm/sites/default/files/JPs/Justices%20of%20the%20Peace_Secured.pdf",
       "downloaded": true,

@@ -59,7 +59,7 @@
       card.hidden = Boolean(subject.value && entry.group !== subject.value) || !words.every(word => text.includes(word));
       if (!card.hidden) count++;
     }
-    document.getElementById('docCount').textContent = count + (count === 1 ? ' document' : ' documents');
+    document.getElementById('docCount').textContent = count + (count === 1 ? ' law' : ' laws');
     document.getElementById('docEmpty').hidden = count !== 0;
   }
   search.addEventListener('input', filter);

@@ -49,7 +49,7 @@ def main():
     if out.exists():shutil.rmtree(out)
     out.mkdir()
     for name in ['index.html','CNAME']:shutil.copyfile(ROOT/name,out/name)
-    shutil.copytree(ASSETS,out/'notice-assets')
+    shutil.copytree(ASSETS,out/'notice-assets',ignore=shutil.ignore_patterns('gia-documents'))
     # The homepage references historical images through notice-assets/site-images/.
     # Keep the original URLs intact by packaging existing root-level source images.
     site_images=out/'notice-assets'/'site-images'
@@ -62,43 +62,19 @@ def main():
         for p in (ROOT/folder).iterdir():
             if p.suffix.lower() in EXT:shutil.copyfile(p,out/folder/p.name)
     records=json.loads((ROOT/'documents/catalogue.json').read_text(encoding='utf-8'))
+    service_forms=json.loads((ROOT/'documents/service-forms.json').read_text(encoding='utf-8'))
     (out/'scripts').mkdir(exist_ok=True)
-    publish_documents(ROOT,out,records)
+    publish_documents(ROOT,out,records,service_forms)
     reader=reader_markup(ROOT,records)
     homepage=out/'index.html'
     html=homepage.read_text(encoding='utf-8')
-    html=html.replace('${r.description} ${r.source}', '${r.description} ${r.keywords||""} ${r.source}')
-    html=html.replace('View the Second Schedule in the supplied JP Act, PDF page 24.', 'Open the official one-page annual report form from the Second Schedule.')
-    decoder=json.JSONDecoder()
-    for prefix in ['window.GIA_APPROVED_KB=','const GIA_KNOWLEDGE_V2=']:
-        start=html.find(prefix)
-        if start<0:
-            raise ValueError('Expected Gia knowledge dataset missing: '+prefix)
-        pos=start+len(prefix)
-        data,end=decoder.raw_decode(html[pos:])
-        def restricted_entry(item):
-            if not isinstance(item,dict):return False
-            return ('jp qualifying training manual' in str(item.get('title','')).lower()
-                    or 'jp qualifying training manual' in str(item.get('document','')).lower()
-                    or 'jp-training-manual' in str(item.get('resourceId','')).lower()
-                    or 'manual.pdf' in str(item.get('url','')).lower()
-                    or str(item.get('documentId','')).lower()=='jp-training-manual')
-        if isinstance(data,dict):
-            for key,value in list(data.items()):
-                if isinstance(value,list):data[key]=[item for item in value if not restricted_entry(item)]
-            # Remove manual document metadata and all page excerpts from Gia.
-            for key in ['documents','resourceCatalogue','sources','evidence']:
-                if isinstance(data.get(key),list):
-                    data[key]=[item for item in data[key] if not restricted_entry(item)]
-            if prefix=='window.GIA_APPROVED_KB=':
-                data['resourceCatalogue']=resources_for_gia(records,data.get('resourceCatalogue',[]))
-        elif isinstance(data,list):
-            data=[item for item in data if not restricted_entry(item)]
-        html=html[:pos]+json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<','\\\\u003c')+html[pos+end:]
-    # Remove manual promotional controls and references from the public UI.
-    html=re.sub(r'<button[^>]*jp-training-manual[^>]*>.*?</button>','',html,flags=re.I|re.S)
-    html=html.replace('Ask plain-language questions across the 200-page JP Qualifying Training Manual and the core JP Act, Jurisdiction Act, Official Seals Regulations and Bail Act. Gia cites the document and page used.','Ask questions about publicly available JP legislation and official resources. Always check current amendments with the issuing authority.')
-    html=html.replace('JP Qualifying Training Manual','JP legal resources')
+    # Populate Gia and the Resource Centre from the same law-only catalogue.
+    prefix='window.GIA_APPROVED_KB='
+    pos=html.index(prefix)+len(prefix)
+    knowledge,length=json.JSONDecoder().raw_decode(html[pos:])
+    knowledge['resourceCatalogue']=resources_for_gia(records,knowledge['resourceCatalogue'])
+    payload=json.dumps(knowledge,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+    html=html[:pos]+payload+html[pos+length:]
     homepage.write_text(html,encoding='utf-8')
     # Restore the HJPA logo in browser tabs using the same verified local image as the header.
     favicon='notice-assets/site-images/78326aac0c092349df10.png'
@@ -109,7 +85,7 @@ def main():
     html=re.sub(r'<link\\b[^>]*\\brel\\s*=\\s*["\\\'](?:shortcut icon|icon|apple-touch-icon)["\\\'][^>]*>', '', html, flags=re.I)
     html=html.replace('</head>',icon_tags+'</head>',1)
     html=html.replace('</head>','<link rel="stylesheet" href="/reader/viewer.css"></head>',1)
-    html=html.replace('</body>',reader+'</body>',1)
+    html=html.replace('</body>','<!-- PAGE_READER --></body>',1)
     homepage.write_text(html,encoding='utf-8')
     render_library(ROOT,out,records,reader)
     # Direct Beginning Concepts service enquiries to its business email, not WhatsApp.
@@ -125,7 +101,7 @@ def main():
         current=current.replace(old.replace('&','&amp;'),new.replace('&','&amp;'))
     homepage.write_text(current,encoding='utf-8')
     # Add a nonfloating navigation link without changing existing page structure.
-    homepage.write_text(homepage.read_text(encoding='utf-8').replace('</body>','<div style="text-align:center;padding:18px 12px 95px;background:#0c1c32"><a href="/documents.html" style="color:#f2d789;font:700 15px system-ui;text-decoration:underline">Browse Laws, Forms &amp; PDF Library</a></div></body>',1),encoding='utf-8')
+    homepage.write_text(homepage.read_text(encoding='utf-8').replace('</body>','<div style="text-align:center;padding:18px 12px 95px;background:#0c1c32"><a href="/documents.html" style="color:#f2d789;font:700 15px system-ui;text-decoration:underline">Browse the JP law library</a></div></body>',1),encoding='utf-8')
     # Publish real, directly addressable pages instead of one giant scroll.
     # Each page retains the original design, interactive scripts and Gia.
     page_sections={
@@ -148,7 +124,9 @@ def main():
       'centre':'justice-centre.html','faq':'faq.html'}
     base_html=homepage.read_text(encoding='utf-8')
     for filename,visible in page_sections.items():
-        page=base_html
+        forms_on_page=[form for form in service_forms if form['servicePage']==filename]
+        page_reader=reader_markup(ROOT,[*records,*forms_on_page]) if forms_on_page else reader
+        page=base_html.replace('<!-- PAGE_READER -->',page_reader)
         for anchor,target in anchor_pages.items():
             page=page.replace('href="#'+anchor+'"','href="/'+target+('#'+anchor if anchor in {'become-jp','notice-board','milestones'} else '')+'"')
         # Hide every other main section while keeping all interactive widgets loaded.
@@ -167,7 +145,7 @@ def main():
     for filename in page_sections:
         p=out/filename
         markup=p.read_text(encoding='utf-8')
-        markup=markup.replace('</nav>','<a href="/documents.html">Laws &amp; Forms</a></nav>',1)
+        markup=markup.replace('</nav>','<a href="/documents.html">JP Law Library</a></nav>',1)
         p.write_text(markup,encoding='utf-8')
     # Do not repeat the resource library promotional footer on every page.
     for filename in page_sections:
