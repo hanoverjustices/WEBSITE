@@ -40,11 +40,10 @@
       "filename": "bail-act-2023.pdf",
       "sourceUrl": "https://www.japarliament.gov.jm/attachments/article/339/The-Bail-Act--2023-No.-12_.pdf",
       "downloaded": true,
-      "status": "Existing repository copy; source refresh failed",
+      "status": "Downloaded official-source snapshot; check amendments",
       "resolvedPdfUrl": "https://www.japarliament.gov.jm/attachments/article/339/The-Bail-Act--2023-No.-12_.pdf",
       "sha256": "680ae9e6c5303edd8a831036dbdea63082e5aa8029629d473b9d6b994726ebfb",
-      "size": 670473,
-      "error": "HTTP Error 415: Unsupported Media Type"
+      "size": 670473
     },
     {
       "filename": "jp-application-form.pdf",
@@ -106,7 +105,7 @@
       "downloaded": false,
       "status": "Unavailable from official source",
       "resolvedPdfUrl": "https://laws.moj.gov.jm/library/statute/the-judicature-parish-court-act/download",
-      "error": "Invalid, incomplete or oversized PDF"
+      "error": "The read operation timed out"
     },
     {
       "filename": "voluntary-declarations-act.pdf",
