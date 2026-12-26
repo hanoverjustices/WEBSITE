@@ -2836,7 +2836,10 @@ function giaRenderAnswer(action){
   if(!d.textContent.trim()){
     direct.textContent="I couldn't build a reliable answer to that. Try asking it another way.";
   }
-  log.appendChild(d);log.scrollTop=log.scrollHeight;
+  log.appendChild(d);
+  // Keep scrolling inside the conversation and leave room above the opening line.
+  const inset = log.clientTop + parseFloat(getComputedStyle(log).paddingTop);
+  log.scrollTop += d.getBoundingClientRect().top - log.getBoundingClientRect().top - inset;
 }
 function sendChat(){
   const input=document.getElementById("chatInput"),q=input.value.trim();if(!q)return;
