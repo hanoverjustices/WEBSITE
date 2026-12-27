@@ -514,7 +514,7 @@ window.GIA_APPROVED_KB={"schemaVersion":1,"auditedOn":"2026-09-17","sources":[{"
 #services .steps .step {min-width:0;display:flex;flex-direction:column;gap:4.25rem;padding:1rem;background:linear-gradient(to bottom,rgba(8,7,6,.12),rgba(8,7,6,.2) 24%,rgba(8,7,6,.84) 55%,#0c0b09 100%),var(--stage) center 28%/cover;border-color:#665332}
 #services .step span {margin-top:auto;color:#f4eee3;background:linear-gradient(0deg,#0c0b09bb,transparent);text-shadow:0 1px 4px #000}
 @media(max-width:640px){#services .steps {grid-template-columns:minmax(0,1fr)}}
-</style></head>
+</style><style>.jp-directory{background:#fffaf0;color:#291f12;border:1px solid #ccb682;border-radius:16px;padding:clamp(16px,3vw,28px);margin:0 0 20px}.jp-directory h3{font:700 1.5rem Georgia,serif}.jp-directory p,.jp-law-note p{line-height:1.55;margin:.65rem 0}.jp-directory a,.jp-law-note a{text-decoration:underline;text-underline-offset:.18em}.jp-directory summary,.jp-law-note summary{cursor:pointer;font-weight:700;padding:.6rem 0}.jp-directory ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));list-style:none;padding:0;gap:.8rem}.jp-directory li strong{display:block}.jp-law-note{color:#d6cbb6}</style></head>
 <body>
 <a class="site-skip" href="#page-content">Skip to content</a>
 <div class="progress" id="progress"></div><div class="noise"></div>
@@ -624,7 +624,7 @@ window.GIA_APPROVED_KB={"schemaVersion":1,"auditedOn":"2026-09-17","sources":[{"
     <article class="jp-service reveal d1" style="--scene:url('/notice-assets/jp-services/welfare.webp')"><div class="jp-service-icon">⌂</div><h3>Police Lock-up Visits</h3><p>Participate in authorised visiting arrangements to monitor custody conditions and detainee welfare.</p><button onclick="toggleGia(true);preset('What does a JP do during a police lock-up visit?')">Ask Gia</button></article>
   </div>
 
-  <div class="jp-law-note">JP powers vary by function and must be exercised within Jamaican law.</div>
+  <div class="jp-law-note">JP services are voluntary. A JP may neither ask for nor accept payment or a reward for carrying out these duties. <details><summary>Other responsibilities and professional conduct</summary><p>JPs may also undertake authorised court duties, visit children’s homes and homes for older persons, and serve on spirit licensing authorities within the limits of the law. The First Schedule to the Justices of the Peace Act, 2018 sets out the Code of Conduct.</p><a href="https://moj.gov.jm/justice-peace">Read the Ministry’s guidance on JP functions</a></details></div>
 
   <div class="become-divider" id="become-jp" tabindex="-1"></div>
   <div class="section-head become-head reveal">
@@ -638,11 +638,11 @@ window.GIA_APPROVED_KB={"schemaVersion":1,"auditedOn":"2026-09-17","sources":[{"
       <p>A Justice of the Peace is a voluntary public officer expected to demonstrate integrity, public trust and meaningful community service.</p>
       <div class="steps">
         <div class="step" style="--stage:url('/notice-assets/jp-pathway/application.webp')"><b>1</b><span>Complete the prescribed application and submit it to the Custos for the parish where you live or work.</span></div>
-        <div class="step" style="--stage:url('/notice-assets/jp-pathway/review.webp')"><b>2</b><span>Background review and consideration by the parish JP Advisory Committee.</span></div>
+        <div class="step" style="--stage:url('/notice-assets/jp-pathway/review.webp')"><b>2</b><span>The Custos may request a police background inquiry. The parish JP Advisory Committee considers the application and forwards suitable names through the Custos to the Minister.</span></div>
         <div class="step" style="--stage:url('/notice-assets/jp-pathway/training.webp')"><b>3</b><span>Complete qualifying training through the Justice Training Institute.</span></div>
-        <div class="step" style="--stage:url('/notice-assets/jp-pathway/appointment.webp')"><b>4</b><span>Successful candidates proceed through recommendation and formal appointment.</span></div>
+        <div class="step" style="--stage:url('/notice-assets/jp-pathway/appointment.webp')"><b>4</b><span>After training, the Minister recommends suitable candidates to the Governor-General. At commissioning, the JP takes the oath and receives the instruments of office and official seal.</span></div>
       </div>
-      <p class="jp-source-note">Application guidance: Ministry of Justice &amp; Constitutional Affairs, from the supplied official page. Submit the completed application to your parish Custos.</p>
+      <p class="jp-source-note"><a href="https://moj.gov.jm/justice-peace">Ministry guidance on selection and appointment</a></p>
       <div class="hero-actions">
         <a class="btn gold" href="/documents/services/jp-application.pdf">JP Application Form</a>
         <button class="btn dark" onclick="toggleGia(true);preset('How do I become a JP?')">Ask Gia</button>
@@ -662,7 +662,7 @@ window.GIA_APPROVED_KB={"schemaVersion":1,"auditedOn":"2026-09-17","sources":[{"
 
 <!-- HJPA page: annual-report -->
 <section class="section dark annual-report" id="annual-report" aria-labelledby="annualReportTitle"><div class="wrap">
-<div class="section-head"><div><div class="eyebrow">For serving Justices of the Peace</div><h2 id="annualReportTitle">Your year of service.<br><span style="color:var(--champagne)">Your annual report.</span></h2></div><p>The Ministry’s guidance asks JPs to report to their Custos at the end of the calendar year. Use the official online form or the prescribed printable form.</p></div>
+<div class="section-head"><div><div class="eyebrow">For serving Justices of the Peace</div><h2 id="annualReportTitle">Your year of service.<br><span style="color:var(--champagne)">Your annual report.</span></h2></div><p>Each JP must submit the prescribed annual report to their Custos at the end of the calendar year. Use the official online form or the prescribed printable form.</p></div>
 <div class="annual-grid"><article class="annual-card"><div class="eyebrow">Complete online</div><h3>JP Annual Report</h3><p>Complete and submit your report through the Ministry’s Microsoft form. Follow the instructions in the form for the reporting year and required details.</p><div class="hero-actions"><a class="btn gold" href="https://forms.office.com/r/64gzSuFkc9">Open official form ↗</a><button class="btn dark" type="button" onclick="showAnnualForm()" aria-controls="annualFormPanel" aria-expanded="false" id="annualEmbedButton">Complete here</button></div><p class="jp-source-note">Your responses go directly to the official form service. HJPA does not collect or store your entries.</p></article>
 <article class="annual-card annual-print"><div class="eyebrow">Paper option</div><h3>Annual report schedule</h3><p>Open and print the official annual report form from the Second Schedule. Follow your Custos’s submission instructions.</p><a class="btn dark" href="/documents/services/jp-annual-report.pdf">Open annual report schedule</a><p class="jp-source-note">Submit the completed paper form to your Custos.</p></article></div>
 <div id="annualFormPanel" class="annual-form-panel" hidden><div class="annual-form-toolbar"><p>If the form does not appear, open it directly. Opening it elsewhere may not preserve unsent entries.</p><a class="btn gold" href="https://forms.office.com/r/64gzSuFkc9">Open official form ↗</a></div><div id="annualFormMount"></div></div>
@@ -676,6 +676,22 @@ window.GIA_APPROVED_KB={"schemaVersion":1,"auditedOn":"2026-09-17","sources":[{"
    <div><div class="eyebrow" style="color:#806018">Justice service access</div><h2>One map.<br>Jamaica's justice network.</h2></div>
    <p>Filter verified justice centres, courts and Ministry locations by parish. Police stations are loaded from the Jamaica Constabulary Force's public GIS layer when available.</p>
   </div>
+<section class="jp-directory" id="jp-listings" aria-labelledby="jp-directory-title"><h3 id="jp-directory-title">Find a Justice of the Peace</h3><p>The Ministry publishes parish lists and Government of Jamaica email directories. Use its <a href="https://moj.gov.jm/justice-peace#:~:text=JP%20Listings">official JP Listings</a> for the latest files it makes available.</p>
+<p><strong>Looking for a Hanover JP?</strong> The linked Hanover list is a 2021 edition. The Ministry recorded <a href="https://moj.gov.jm/showcase/hanover-jp-commissioning-december-19-2025">26 further appointments on 19 December 2025</a>. A JP appointed after a list was compiled may be missing. For confirmation of a person’s current appointment, contact the parish Custos.</p>
+<details><summary>Browse JP listings by parish</summary><p>Dates identify the Ministry file linked here. Where an edition date could not be confirmed, the link takes you to the Ministry’s parish index. The official index also carries replacement editions when the Ministry publishes them.</p><ul><li><strong>Hanover</strong> <a href="https://moj.gov.jm/sites/default/files/2021-09/Hanover_2021.pdf">2021 edition parish list (PDF)</a></li>
+<li><strong>Clarendon</strong> <a href="https://moj.gov.jm/sites/default/files/jp-email/2025/JP%20listings/PDFs/Clarendon%20JP%20listing%20%28Updated%20July%202025%29.pdf">July 2025 parish list (PDF)</a></li>
+<li><strong>Kingston</strong> <a href="https://moj.gov.jm/sites/default/files/2021-09/Kingston_2021.pdf">2021 edition parish list (PDF)</a></li>
+<li><strong>Manchester</strong> <a href="https://moj.gov.jm/sites/default/files/jp-email/2025/JP%20listings/PDFs/Manchester%20JP%20Listing%20%20%28Updated%20August%202025%29.pdf">August 2025 parish list (PDF)</a></li>
+<li><strong>Portland</strong> <a href="https://moj.gov.jm/sites/default/files/2021-12/Portland_2021.pdf">2021 edition parish list (PDF)</a></li>
+<li><strong>St. Andrew</strong> <a href="https://moj.gov.jm/sites/default/files/2021-12/StAndrew_2021.pdf">2021 edition parish list (PDF)</a></li>
+<li><strong>St. Ann</strong> <a href="https://moj.gov.jm/justice-peace#:~:text=JP%20Listings,St.%20Ann">View parish list on Ministry site</a></li>
+<li><strong>St. Catherine</strong> <a href="https://moj.gov.jm/sites/default/files/jp-email/2025/JP%20listings/PDFs/St.%20Catherine%20JP%20Listing%20Updated%20%28July%202025%29.pdf">July 2025 parish list (PDF)</a></li>
+<li><strong>St. Elizabeth</strong> <a href="https://moj.gov.jm/sites/default/files/jp-email/2025/JP%20listings/PDFs/St.%20Elizabeth%20JP%20Listing%20Updated%20%28July%202025%29.pdf">July 2025 parish list (PDF)</a></li>
+<li><strong>St. James</strong> <a href="https://moj.gov.jm/sites/default/files/2021-12/StJames_2021.pdf">2021 edition parish list (PDF)</a></li>
+<li><strong>St. Mary</strong> <a href="https://moj.gov.jm/sites/default/files/jp-email/2025/JP%20listings/PDFs/St.%20Mary%20JP%20Listing%20Updated%20%28July%202025%29.pdf">July 2025 parish list (PDF)</a></li>
+<li><strong>St. Thomas</strong> <a href="https://moj.gov.jm/sites/default/files/2021-12/StThomas_2021.pdf">2021 edition parish list (PDF)</a></li>
+<li><strong>Trelawny</strong> <a href="https://moj.gov.jm/justice-peace#:~:text=JP%20Listings,Trelawny">View parish list on Ministry site</a></li>
+<li><strong>Westmoreland</strong> <a href="https://moj.gov.jm/sites/default/files/jp-email/2025/JP%20listings/PDFs/Westmoreland%20JP%20Listing%20%28Updated%20August%202025%29.pdf">August 2025 parish list (PDF)</a></li></ul></details></section>
   <div class="jd-shell reveal">
    <div class="jd-map-card">
     <div class="jd-map-top">
