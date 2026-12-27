@@ -146,14 +146,18 @@ def main():
     sponsor = re.search(r'<a id="bc-sponsor-credit".*?</a>', html, re.S).group()
     controls = ('<div class="hjpa-page-end"><button type="button" class="hjpa-install" hidden>'
                 '<span aria-hidden="true">↓</span> Install Hanover JPA</button>'+sponsor+'</div>')
+    css_version = hashlib.sha256((out/'notice-assets/app.css').read_bytes()).hexdigest()[:12]
     for path in [*(out/name for name in pages), out/'arcade/index.html']:
         page = path.read_text().replace(sponsor, '')
         page = page.replace('</head>', '<link rel="manifest" href="/manifest.webmanifest">'
-                            '<link rel="stylesheet" href="/notice-assets/app.css">'
+                            f'<link rel="stylesheet" href="/notice-assets/app.css?v={css_version}">'
                             '<script defer src="/notice-assets/app.js"></script></head>', 1)
         if path.name in pages:
             page = page.replace('<a class="site-menu-home"', '<a class="site-menu-home" href="/documents.html">Law Library</a><a class="site-menu-home"', 1)
-        path.write_text(page.replace('</body>', controls+'</body>', 1))
+            page = page.replace('</footer>', controls+'</footer>', 1)
+        else:
+            page = page.replace('</body>', controls+'</body>', 1)
+        path.write_text(page)
     # Fail publishing if key local assets are missing.
     for required in [favicon,'scripts/hjpa-document-reader.js','arcade/index.html']:
         if not (out/required).is_file():
