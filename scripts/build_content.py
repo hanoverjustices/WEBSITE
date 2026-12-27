@@ -146,7 +146,8 @@ def main():
     shutil.copyfile(ROOT/'sw.js', out/'sw.js')
     sponsor = re.search(r'<a id="bc-sponsor-credit".*?</a>', html, re.S).group()
     controls = ('<div class="hjpa-page-end"><button type="button" class="hjpa-install" hidden>'
-                '<span aria-hidden="true">↓</span> Install Hanover JPA</button>'+sponsor+'</div>')
+                '<img src="/notice-assets/hjpa-192.png" alt="" width="44" height="44"><strong>Hanover JPA</strong>'
+                '<span class="install-action">Install app</span></button>'+sponsor+'</div>')
     css_version = hashlib.sha256((out/'notice-assets/app.css').read_bytes()).hexdigest()[:12]
     arcade_revision = hashlib.sha256((out/'arcade/index.html').read_bytes()).hexdigest()[:12]
     nav_file = out/'notice-assets/navigation.js'
