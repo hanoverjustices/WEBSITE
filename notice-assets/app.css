@@ -6,3 +6,9 @@
 @media(prefers-reduced-motion:no-preference){.hjpa-install span {animation:hjpa-drop 1.4s ease-in-out 3}@keyframes hjpa-drop {50%{transform:translateY(3px)}}}
 .hjpa-help {max-width:min(28rem,85vw);border:1px solid #bd9c50;border-radius:14px;padding:1.4rem;font:1rem/1.5 system-ui;color:#17130b;background:#fffaf0}
 .hjpa-help::backdrop {background:#0009}
+
+@media (max-width: 900px) {
+  .hjpa-page-end {flex-direction:column;gap:.65rem;padding:1rem}
+  body.hjpa-multipage > footer {padding-bottom:1rem}
+  body.hjpa-multipage .hjpa-page-end {padding-bottom:calc(9rem + env(safe-area-inset-bottom, 0px))}
+}
