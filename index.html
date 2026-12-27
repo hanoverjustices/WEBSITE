@@ -510,6 +510,10 @@ window.GIA_APPROVED_KB={"schemaVersion":1,"auditedOn":"2026-09-17","sources":[{"
 #services .jp-service h3 {text-shadow:0 1px 4px #000}
 #services .jp-service p {color:#f1eade}
 #services .jp-service button {color:#f5d98f;text-decoration:underline;text-underline-offset:.25em}
+</style><style>
+#services .steps .step {min-width:0;display:flex;flex-direction:column;gap:4.25rem;padding:1rem;background:linear-gradient(to bottom,rgba(8,7,6,.12),rgba(8,7,6,.2) 24%,rgba(8,7,6,.84) 55%,#0c0b09 100%),var(--stage) center 28%/cover;border-color:#665332}
+#services .step span {margin-top:auto;color:#f4eee3;background:linear-gradient(0deg,#0c0b09bb,transparent);text-shadow:0 1px 4px #000}
+@media(max-width:640px){#services .steps {grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
 <a class="site-skip" href="#page-content">Skip to content</a>
@@ -633,10 +637,10 @@ window.GIA_APPROVED_KB={"schemaVersion":1,"auditedOn":"2026-09-17","sources":[{"
       <div class="eyebrow">Appointment pathway</div><h3>How the process works</h3>
       <p>A Justice of the Peace is a voluntary public officer expected to demonstrate integrity, public trust and meaningful community service.</p>
       <div class="steps">
-        <div class="step"><b>1</b><span>Complete the prescribed application and submit it to the Custos for the parish where you live or work.</span></div>
-        <div class="step"><b>2</b><span>Background review and consideration by the parish JP Advisory Committee.</span></div>
-        <div class="step"><b>3</b><span>Complete qualifying training through the Justice Training Institute.</span></div>
-        <div class="step"><b>4</b><span>Successful candidates proceed through recommendation and formal appointment.</span></div>
+        <div class="step" style="--stage:url('/notice-assets/jp-pathway/application.webp')"><b>1</b><span>Complete the prescribed application and submit it to the Custos for the parish where you live or work.</span></div>
+        <div class="step" style="--stage:url('/notice-assets/jp-pathway/review.webp')"><b>2</b><span>Background review and consideration by the parish JP Advisory Committee.</span></div>
+        <div class="step" style="--stage:url('/notice-assets/jp-pathway/training.webp')"><b>3</b><span>Complete qualifying training through the Justice Training Institute.</span></div>
+        <div class="step" style="--stage:url('/notice-assets/jp-pathway/appointment.webp')"><b>4</b><span>Successful candidates proceed through recommendation and formal appointment.</span></div>
       </div>
       <p class="jp-source-note">Application guidance: Ministry of Justice &amp; Constitutional Affairs, from the supplied official page. Submit the completed application to your parish Custos.</p>
       <div class="hero-actions">
