@@ -520,6 +520,18 @@ window.GIA_APPROVED_KB={"schemaVersion":1,"auditedOn":"2026-09-17","sources":[{"
 #centre .contact-card {background:#1c1a16;border:1px solid #796438;color:#faf6ec}
 #centre .contact {background:#242119;color:#faf6ec}
 #centre .eyebrow {color:#e8d486}
+</style><style>
+.home-tasks{padding-block:clamp(24px,4vw,52px)}
+.home-tasks h2{font:700 clamp(1.6rem,4vw,2.4rem) Georgia,serif;color:#f4ead3;margin:0 0 16px}
+.home-task-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px}
+.home-task-grid a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;min-height:58px;border:1px solid #56482f;border-radius:12px;background:#191713;color:#f4ecda;font-weight:650;line-height:1.35}
+.home-task-grid a::after{content:"";width:8px;height:8px;flex:none;border:solid #dcbf74;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.home-task-grid .home-task-feature{grid-row:span 2;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;position:relative;padding:24px;background:linear-gradient(90deg,#110e08f5,#110e08a8),url('/notice-assets/jp-services/witnessing.webp') center 35%/cover}
+.home-task-feature strong{font:700 1.4rem Georgia,serif;color:#f5da97;max-width:90%}
+.home-task-feature span{font-size:.9rem;color:#f2ebdd}.home-task-feature::after{position:absolute;right:18px;top:20px}
+.home-task-grid a:hover,.home-task-grid a:focus-visible{border-color:#ebcc80;outline:2px solid #ebcc80;outline-offset:2px}
+@media(max-width:760px){.home-task-grid{grid-template-columns:1fr 1fr}.home-task-grid .home-task-feature{grid-column:1/-1;grid-row:auto;min-height:100px}.home-task-grid a{padding:14px;font-size:1rem}}
+@media(max-width:400px){.home-task-grid{grid-template-columns:1fr}}
 </style></head>
 <body>
 <a class="site-skip" href="#page-content">Skip to content</a>
@@ -545,9 +557,10 @@ window.GIA_APPROVED_KB={"schemaVersion":1,"auditedOn":"2026-09-17","sources":[{"
 
 <main id="page-content" tabindex="-1">
 <!-- HJPA page: home -->
-<section id="home" class="hero"><div class="hero-bg" id="heroA"></div><div class="hero-bg2" id="heroB"></div><div class="hero-shade"></div><div class="wrap hero-grid"><div class="reveal in"><div class="eyebrow">Hanover • Jamaica • Public Service</div><h1>Justice with <span>integrity.</span><br>Service with <span>purpose.</span></h1><p class="hero-copy">Connecting Hanover's citizens, Justices of the Peace and trusted justice resources through accessible public service.</p><div class="hero-actions"><a class="btn gold" href="#justice-services">Find Justice Services →</a><a class="explore-link" href="#leadership">Explore HJPA →</a></div></div></div></section><div class="quick-ribbon-wrap"><div class="wrap quick-ribbon"><a href="#annual-report"><i aria-hidden="true">▤</i><div><b>Submit Annual Report</b><span>Official online form</span></div></a><a href="#leadership"><i>👥</i><div><b>Leadership</b><span>Meet HJPA</span></div></a><a href="#services"><i>📜</i><div><b>JP Services</b><span>What JPs do</span></div></a><a href="#resources"><i>⚖</i><div><b>JP law library</b><span>Acts and regulations</span></div></a><a href="#gallery"><i>▣</i><div><b>Photo Gallery</b><span>Albums & events</span></div></a><a href="#justice-services"><i>⌖</i><div><b>Justice Services</b><span>Map by parish</span></div></a></div></div><div class="marquee"><div class="marquee-track"><span><b>HJPA</b> Here to serve.</span><span><b>Integrity</b> Upholding public trust.</span><span><b>Hanover</b> Justice in the community.</span><span><b>Service</b> Voluntary • Impartial • Accessible.</span><span><b>HJPA</b> Here to serve.</span><span><b>Integrity</b> Upholding public trust.</span><span><b>Hanover</b> Justice in the community.</span><span><b>Service</b> Voluntary • Impartial • Accessible.</span></div></div>
-
-
+<section id="home" class="hero"><div class="hero-bg" id="heroA"></div><div class="hero-bg2" id="heroB"></div><div class="hero-shade"></div><div class="wrap hero-grid"><div class="reveal in"><div class="eyebrow">Hanover • Jamaica • Public Service</div><h1>Justice with <span>integrity.</span><br>Service with <span>purpose.</span></h1><p class="hero-copy">Connecting Hanover's citizens, Justices of the Peace and trusted justice resources through accessible public service.</p><div class="hero-actions"><a class="btn gold" href="#justice-services">Explore the justice services map →</a><a class="explore-link" href="#leadership">Meet the leadership →</a></div></div></div></section><section class="home-tasks wrap" aria-labelledby="home-task-heading"><h2 id="home-task-heading">How can we help?</h2><div class="home-task-grid">
+<a class="home-task-feature" href="#jp-listings"><strong>Find a Justice of the Peace</strong><span>Open the official parish listings</span></a>
+<a href="#resources">Look up a law</a><a href="#annual-report">File an annual report</a><a href="#become-jp">Apply to become a JP</a><a href="#centre">Get Justice Centre directions</a>
+</div></section>
 
 <!-- HJPA page: leadership -->
 <section class="section light" id="leadership"><div class="wrap">
