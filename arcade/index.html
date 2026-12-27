@@ -38,9 +38,7 @@ nav a{margin-right:auto}nav button{padding:7px 9px;margin-left:5px}nav button[ar
 
 
 
-<style>
-body{background:radial-gradient(ellipse at 50% 15%,#40331d,transparent 65%),#100e0a;color:#fff3d6}body:before{background:radial-gradient(#d9b86b30 .8px,transparent 1px) 0 0/21px 21px}nav a{color:#f5d998}article{background:linear-gradient(135deg,#fff1bb 0%,#c39a48 30%,#f4d98a 49%,#ad792a 78%,#e8c574);border:1px solid #e7c878;color:#32230e;box-shadow:inset 0 3px 3px #fff3c9,inset 0 -4px 8px #89601d,0 7px #8e672a,0 12px #483419,0 24px 38px #000a}article header span{color:#624312}.screen{background:#191815;box-shadow:inset 0 3px 4px #000,0 2px #ffe7a5}footer{color:#e5cc92}.cross{filter:drop-shadow(0 1cqw #111) drop-shadow(0 1cqw 1cqw #73551d)}.cross button,.actions button,.actions button+button{background:linear-gradient(135deg,#44413a,#141310);color:#f7db94;box-shadow:inset 0 2px 3px #ffffff44,0 1cqw #080807,0 1.6cqw 2cqw #49320b66}.actions{background:#76531d44;box-shadow:inset 1px 2px 4px #76531d66,0 2px #fff0b6}.tools button:before{background:#38332a;box-shadow:0 3px #15120d,inset 0 2px #74644a}.tools:after{background:repeating-linear-gradient(90deg,#785821 0 1.5cqw,transparent 1.5cqw 3.6cqw)}#dock button,#dock #daily,#pick,#dailyPanel,#club{background:#242019;color:#f7dfab;border-color:#96743b}#dock #all,#dailyPanel #playDay,#club #shareScore{background:#e5c16d;color:#21170a}#pick header,#pick section button,#pick section button:nth-last-child(-n+3),#club button,#club select,#dailyPanel button{background:#383024;border-color:#987840;color:#f9e4b4}#pick span,#club summary,#club li b{color:#f2cf7b}aside{color:#d4bf93}button:focus-visible,a:focus-visible{outline:2px solid #fff0b0;outline-offset:3px}
-</style></head><body>
+</head><body>
 <main><nav><a href="/">‹ Hanover JPA</a><button id="music">♫ Music on</button><button id="sound">FX off</button></nav>
 <article>
 <header><div>HJPA <span>POCKET</span></div><small>ARCADE</small></header>
@@ -129,6 +127,16 @@ article{background:linear-gradient(131deg,#f1f4ff 2%,#c4ceeb 53%,#a1aed5);border
 @media(orientation:landscape) and (max-height:560px) and (min-width:621px){#dock{position:absolute}#dock button{font-size:11px;padding:7px 6px}nav button{font-size:10px}}
 @media(orientation:landscape) and (max-height:560px){.cross button:after{border-width:1cqw;border-bottom-width:1.45cqw}#pick section{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><style>
+body{background:radial-gradient(ellipse at 50% 15%,#40331d,transparent 65%),#100e0a;color:#fff3d6}body:before{background:radial-gradient(#d9b86b30 .8px,transparent 1px) 0 0/21px 21px}nav a{color:#f5d998}article{background:linear-gradient(135deg,#39352c,#201f1b 35%,#121210 74%,#24221c);border:1px solid #aa8947;color:#f4e8c6;box-shadow:inset 0 2px 2px #746343,inset 0 -3px 5px #080806,0 6px #373126,0 9px #13120e,0 19px 32px #0009}article header span{color:#e8cb80}.screen{background:#191815;box-shadow:inset 0 3px 4px #000,0 1px #73603b}footer{color:#e5cc92}.cross{filter:drop-shadow(0 1cqw #111) drop-shadow(0 1cqw 1cqw #73551d)}.cross button,.actions button,.actions button+button{background:linear-gradient(135deg,#44413a,#141310);color:#f7db94;box-shadow:inset 0 2px 3px #ffffff44,0 1cqw #080807,0 1.6cqw 2cqw #49320b66}.actions{background:#76531d44;box-shadow:inset 1px 2px 4px #76531d66,0 1px #695831}.tools button:before{background:#38332a;box-shadow:0 3px #15120d,inset 0 2px #74644a}.tools:after{background:repeating-linear-gradient(90deg,#785821 0 1.5cqw,transparent 1.5cqw 3.6cqw)}#dock button,#dock #daily,#pick,#dailyPanel,#club{background:#242019;color:#f7dfab;border-color:#96743b}#dock #all,#dailyPanel #playDay,#club #shareScore{background:#e5c16d;color:#21170a}#pick header,#pick section button,#pick section button:nth-last-child(-n+3),#club button,#club select,#dailyPanel button{background:#383024;border-color:#987840;color:#f9e4b4}#pick span,#club summary,#club li b{color:#f2cf7b}aside{color:#d4bf93}button:focus-visible,a:focus-visible{outline:2px solid #fff0b0;outline-offset:3px}
+
+nav button[aria-pressed=true],#heroes button[aria-pressed=true]{color:#f3da95;border-color:#c9a23b}
+small:before{background:#e6c674;box-shadow:0 0 7px #b48b39}
+footer b{color:#efd594}.cross button:after{border-bottom-color:#e4cf98}
+.actions button+button{background:linear-gradient(145deg,#f4df9d,#bc9649);color:#211a0d}
+#pick::backdrop,#club::backdrop,#dailyPanel::backdrop{background:#080705da}
+#club p,#dailyPanel p,#dailyPanel li,.locked{color:#d5cbb4}
+#pick section button:hover{border-color:#e4c777}#level{accent-color:#d3b365}
 </style>
 <dialog id="dailyPanel" aria-label="Daily challenge">
 <header>Daily challenge<button id="exitDay">Close</button></header>
@@ -672,13 +680,13 @@ function readRun(){
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const genres=['RACING','BRICK BREAKER','SNAKE','FLIGHT','UNDERWATER','FOOTBALL','TIMING','MEMORY','NUMBERS','VOLLEYBALL','ADVENTURE','SPACE','PUZZLE']
 function cover(){
- let tint=[pink,mint,gold,white,mint,gold,gold,mint,white,gold,mint,mint,gold][id]
+ let tint='#e8c779'
  let shade=c.createLinearGradient(0,0,0,320)
- shade.addColorStop(0,'#05081bd9');shade.addColorStop(.34,'#090b1e0a');shade.addColorStop(.64,'#05092170');shade.addColorStop(1,'#04091efe')
+ shade.addColorStop(0,'#05081bd9');shade.addColorStop(.34,'#090b1e0a');shade.addColorStop(.64,'#05092170');shade.addColorStop(1,'#0a0907fe')
  box(0,0,480,320,shade)
- pill(16,14,130,28,14,'#0b112bdf');txt(daily?'DAILY':genres[id],81,33,14,tint)
- pill(362,14,102,28,14,'#0b112bdf');txt((id+1)+' / 13',413,33,15,white)
- for(let a of [-1,1]){circle(240+211*a,134,21,'#080d28cc');txt(a===1?'›':'‹',240+a*211,145,34,white)}
+ pill(16,14,130,28,14,'#12110edf');txt(daily?'DAILY':genres[id],81,33,14,tint)
+ pill(362,14,102,28,14,'#12110edf');txt((id+1)+' / 13',413,33,15,white)
+ for(let a of [-1,1]){circle(240+211*a,134,21,'#15130ecc');txt(a===1?'›':'‹',240+a*211,145,34,white)}
  c.save();c.shadowColor='#04071b';c.shadowBlur=12;c.shadowOffsetY=3
  let text=titles[id].toUpperCase()
  c.font='1000 italic 45px system-ui';c.textAlign='left';c.fillStyle=white;c.fillText(text,20,246,433);c.restore()
