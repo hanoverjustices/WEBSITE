@@ -1,0 +1,8 @@
+.hjpa-page-end {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem;padding:1.3rem 4rem 2rem;background:#101010;color:#fff}
+.hjpa-page-end #bc-sponsor-credit {position:static!important;display:inline-flex;align-items:center;gap:.5rem;width:auto;margin:0;z-index:auto}
+.hjpa-page-end small,.hjpa-page-end strong {display:block}
+.hjpa-install {border:1px solid #e4cb83;border-radius:2rem;padding:.6rem 1rem;color:#17130b;background:#ebd58e;font:700 .95rem system-ui;cursor:pointer}
+.hjpa-install span {display:inline-block;margin-right:.3em}
+@media(prefers-reduced-motion:no-preference){.hjpa-install span {animation:hjpa-drop 1.4s ease-in-out 3}@keyframes hjpa-drop {50%{transform:translateY(3px)}}}
+.hjpa-help {max-width:min(28rem,85vw);border:1px solid #bd9c50;border-radius:14px;padding:1.4rem;font:1rem/1.5 system-ui;color:#17130b;background:#fffaf0}
+.hjpa-help::backdrop {background:#0009}

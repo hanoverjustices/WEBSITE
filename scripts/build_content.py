@@ -128,6 +128,32 @@ def main():
 <noscript><meta http-equiv="refresh" content="0;url=/documents.html"></noscript></head>
 <body><a href="/documents.html">Open the JP law library</a></body></html>'''
     (out/'resources.html').write_text(legacy,encoding='utf-8')
+    # Publish the same install controls and sponsor credit across all visitor pages.
+    manifest = {
+        'id': '/', 'name': 'Hanover Justices of the Peace Association',
+        'short_name': 'Hanover JPA', 'start_url': '/', 'scope': '/',
+        'display': 'standalone', 'background_color': '#070707', 'theme_color': '#070707',
+        'icons': []
+    }
+    with Image.open(out/favicon) as source:
+        for size in (192, 512):
+            name = f'notice-assets/hjpa-{size}.png'
+            icon = ImageOps.pad(source.convert('RGBA'), (size, size), color=(0,0,0,0))
+            icon.save(out/name)
+            manifest['icons'].append({'src': '/'+name, 'sizes': f'{size}x{size}', 'type': 'image/png'})
+    (out/'manifest.webmanifest').write_text(json.dumps(manifest))
+    shutil.copyfile(ROOT/'sw.js', out/'sw.js')
+    sponsor = re.search(r'<a id="bc-sponsor-credit".*?</a>', html, re.S).group()
+    controls = ('<div class="hjpa-page-end"><button type="button" class="hjpa-install" hidden>'
+                '<span aria-hidden="true">↓</span> Install Hanover JPA</button>'+sponsor+'</div>')
+    for path in [*(out/name for name in pages), out/'arcade/index.html']:
+        page = path.read_text().replace(sponsor, '')
+        page = page.replace('</head>', '<link rel="manifest" href="/manifest.webmanifest">'
+                            '<link rel="stylesheet" href="/notice-assets/app.css">'
+                            '<script defer src="/notice-assets/app.js"></script></head>', 1)
+        if path.name in pages:
+            page = page.replace('<a class="site-menu-home"', '<a class="site-menu-home" href="/documents.html">Law Library</a><a class="site-menu-home"', 1)
+        path.write_text(page.replace('</body>', controls+'</body>', 1))
     # Fail publishing if key local assets are missing.
     for required in [favicon,'scripts/hjpa-document-reader.js','arcade/index.html']:
         if not (out/required).is_file():
