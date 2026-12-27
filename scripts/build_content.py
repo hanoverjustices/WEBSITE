@@ -147,9 +147,12 @@ def main():
     controls = ('<div class="hjpa-page-end"><button type="button" class="hjpa-install" hidden>'
                 '<span aria-hidden="true">↓</span> Install Hanover JPA</button>'+sponsor+'</div>')
     css_version = hashlib.sha256((out/'notice-assets/app.css').read_bytes()).hexdigest()[:12]
+    arcade_revision = hashlib.sha256((out/'arcade/index.html').read_bytes()).hexdigest()[:12]
+    nav_file = out/'notice-assets/navigation.js'
+    nav_file.write_text(nav_file.read_text().replace('href="/arcade/"', f'href="/arcade/?v={arcade_revision}"'))
     for filename in pages:
         path = out/filename
-        page = path.read_text().replace(sponsor, '')
+        page = path.read_text().replace(sponsor, '').replace('/notice-assets/navigation.js"', f'/notice-assets/navigation.js?v={arcade_revision}"').replace('href="/arcade/"', f'href="/arcade/?v={arcade_revision}"')
         page = page.replace('</head>', '<link rel="manifest" href="/manifest.webmanifest">'
                             f'<link rel="stylesheet" href="/notice-assets/app.css?v={css_version}">'
                             '<script defer src="/notice-assets/app.js"></script></head>', 1)
