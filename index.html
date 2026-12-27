@@ -504,7 +504,13 @@ window.GIA_APPROVED_KB={"schemaVersion":1,"auditedOn":"2026-09-17","sources":[{"
 })(typeof window!=='undefined'?window:globalThis);
 
 </script>
-</head>
+<style>
+#services .jp-service {background-color:#151310;background-image:linear-gradient(0deg,rgba(9,8,7,.98) 0%,rgba(9,8,7,.93) 34%,rgba(9,8,7,.78) 54%,rgba(9,8,7,.13) 86%),var(--scene);background-size:cover;background-position:center 28%;padding-top:clamp(7rem,10vw,9rem);border-color:#665332}
+#services .jp-service-icon {display:none}
+#services .jp-service h3 {text-shadow:0 1px 4px #000}
+#services .jp-service p {color:#f1eade}
+#services .jp-service button {color:#f5d98f;text-decoration:underline;text-underline-offset:.25em}
+</style></head>
 <body>
 <a class="site-skip" href="#page-content">Skip to content</a>
 <div class="progress" id="progress"></div><div class="noise"></div>
@@ -604,14 +610,14 @@ window.GIA_APPROVED_KB={"schemaVersion":1,"auditedOn":"2026-09-17","sources":[{"
   </div>
 
   <div class="jp-services-grid">
-    <article class="jp-service reveal"><div class="jp-service-icon">✍</div><h3>Witnessing Documents</h3><p>Witness signatures and execute document-related functions where Jamaican law permits.</p><button onclick="toggleGia(true);preset('What documents can a JP witness?')">Ask Gia</button></article>
-    <article class="jp-service reveal d1"><div class="jp-service-icon">✓</div><h3>Certified Copies</h3><p>Certify copies and attest documents where the relevant law or process allows a JP to do so.</p><button onclick="toggleGia(true);preset('Can a JP certify a copy?')">Ask Gia</button></article>
-    <article class="jp-service reveal d2"><div class="jp-service-icon">§</div><h3>Affidavits & Oaths</h3><p>Administer oaths or affirmations and perform the JP role associated with affidavits.</p><button onclick="toggleGia(true);preset('How does a JP handle an affidavit?')">Ask Gia</button></article>
-    <article class="jp-service reveal"><div class="jp-service-icon">▤</div><h3>Statutory Declarations</h3><p>Witness and administer statutory or voluntary declarations in accordance with the applicable requirements.</p><button onclick="toggleGia(true);preset('How does a JP handle a statutory declaration?')">Ask Gia</button></article>
-    <article class="jp-service reveal d1"><div class="jp-service-icon">⚖</div><h3>Bail Functions</h3><p>Perform specified bail functions where the Bail Act authorises a JP to act as a deciding official.</p><button onclick="toggleGia(true);preset('Can a JP grant bail?')">Ask Gia</button></article>
-    <article class="jp-service reveal d2"><div class="jp-service-icon">⌁</div><h3>Summonses & Warrants</h3><p>Exercise authorised functions relating to informations, summonses and certain warrants within the law.</p><button onclick="toggleGia(true);preset('What can a JP do with summonses and warrants?')">Ask Gia</button></article>
-    <article class="jp-service reveal"><div class="jp-service-icon">◉</div><h3>Identification Parades</h3><p>Observe identification-parade procedures and help safeguard fairness in the process.</p><button onclick="toggleGia(true);preset('What does a JP do at an identification parade?')">Ask Gia</button></article>
-    <article class="jp-service reveal d1"><div class="jp-service-icon">⌂</div><h3>Police Lock-up Visits</h3><p>Participate in authorised visiting arrangements to monitor custody conditions and detainee welfare.</p><button onclick="toggleGia(true);preset('What does a JP do during a police lock-up visit?')">Ask Gia</button></article>
+    <article class="jp-service reveal" style="--scene:url('/notice-assets/jp-services/witnessing.webp')"><div class="jp-service-icon">✍</div><h3>Witnessing Documents</h3><p>Witness signatures and execute document-related functions where Jamaican law permits.</p><button onclick="toggleGia(true);preset('What documents can a JP witness?')">Ask Gia</button></article>
+    <article class="jp-service reveal d1" style="--scene:url('/notice-assets/jp-services/certified-copies.webp')"><div class="jp-service-icon">✓</div><h3>Certified Copies</h3><p>Certify copies and attest documents where the relevant law or process allows a JP to do so.</p><button onclick="toggleGia(true);preset('Can a JP certify a copy?')">Ask Gia</button></article>
+    <article class="jp-service reveal d2" style="--scene:url('/notice-assets/jp-services/oaths.webp')"><div class="jp-service-icon">§</div><h3>Affidavits & Oaths</h3><p>Administer oaths or affirmations and perform the JP role associated with affidavits.</p><button onclick="toggleGia(true);preset('How does a JP handle an affidavit?')">Ask Gia</button></article>
+    <article class="jp-service reveal" style="--scene:url('/notice-assets/jp-services/declarations.webp')"><div class="jp-service-icon">▤</div><h3>Statutory Declarations</h3><p>Witness and administer statutory or voluntary declarations in accordance with the applicable requirements.</p><button onclick="toggleGia(true);preset('How does a JP handle a statutory declaration?')">Ask Gia</button></article>
+    <article class="jp-service reveal d1" style="--scene:url('/notice-assets/jp-services/bail.webp')"><div class="jp-service-icon">⚖</div><h3>Bail Functions</h3><p>Perform specified bail functions where the Bail Act authorises a JP to act as a deciding official.</p><button onclick="toggleGia(true);preset('Can a JP grant bail?')">Ask Gia</button></article>
+    <article class="jp-service reveal d2" style="--scene:url('/notice-assets/jp-services/summonses.webp')"><div class="jp-service-icon">⌁</div><h3>Summonses & Warrants</h3><p>Exercise authorised functions relating to informations, summonses and certain warrants within the law.</p><button onclick="toggleGia(true);preset('What can a JP do with summonses and warrants?')">Ask Gia</button></article>
+    <article class="jp-service reveal" style="--scene:url('/notice-assets/jp-services/identification.webp')"><div class="jp-service-icon">◉</div><h3>Identification Parades</h3><p>Observe identification-parade procedures and help safeguard fairness in the process.</p><button onclick="toggleGia(true);preset('What does a JP do at an identification parade?')">Ask Gia</button></article>
+    <article class="jp-service reveal d1" style="--scene:url('/notice-assets/jp-services/welfare.webp')"><div class="jp-service-icon">⌂</div><h3>Police Lock-up Visits</h3><p>Participate in authorised visiting arrangements to monitor custody conditions and detainee welfare.</p><button onclick="toggleGia(true);preset('What does a JP do during a police lock-up visit?')">Ask Gia</button></article>
   </div>
 
   <div class="jp-law-note">JP powers vary by function and must be exercised within Jamaican law.</div>
